@@ -207,7 +207,6 @@ export default function MonthCalendar({
                       }}
                     >
                       <span className="ft-chip-row">
-                        <i className="ft-chip-dot" aria-hidden="true" />
                         {isInsider && <b className="ft-chip-tag insider">增持</b>}
                         {primarySymbol && (
                           <b className={`ft-chip-symbol ${isFocusTicker ? 'focus' : ''}`}>
@@ -219,6 +218,11 @@ export default function MonthCalendar({
                           {displayTitle}
                         </span>
                         {timeLabel && <time className="ft-chip-time">{timeLabel}</time>}
+                        {importance.stars >= 4 && (
+                          <span className={`ft-chip-star s${importance.stars}`}>
+                            {importance.stars}★
+                          </span>
+                        )}
                       </span>
                     </button>
                   );

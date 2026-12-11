@@ -6,17 +6,17 @@ type ReadingSize = 'standard' | 'large' | 'xlarge';
 export type EyeTheme = 'charcoal' | 'paper' | 'mist';
 
 const SIZE_KEY = 'icmf-reading-size-v1';
-const THEME_KEY = 'icmf-eye-theme-v1';
+const THEME_KEY = 'icmf-eye-theme-v2';
 
 const THEMES: { id: EyeTheme; label: string; title: string }[] = [
-  { id: 'charcoal', label: '深炭', title: '深炭暗夜护眼（类 TradingView 低对比深灰，消除宽屏白光）' },
-  { id: 'paper', label: '暖纸', title: '暖砂纸感护眼（类 Claude / 电子纸暖米灰，无纯白反光）' },
-  { id: 'mist', label: '雾灰', title: '柔和雾灰护眼（类 macOS 低亮度冷雾灰，低饱和莫兰迪色）' },
+  { id: 'paper', label: '暖纸', title: '暖砂纸感护眼（默认 · 宣纸暖底 + 高辨识矿物色块，无纯白反光）' },
+  { id: 'mist', label: '雾灰', title: '柔和雾灰护眼（冷雾灰底 + 低饱和色块）' },
+  { id: 'charcoal', label: '深炭', title: '深炭暗夜护眼（深灰暗色看盘模式）' },
 ];
 
 export default function DisplayControls() {
   const [size, setSize] = useState<ReadingSize>('large');
-  const [theme, setTheme] = useState<EyeTheme>('charcoal');
+  const [theme, setTheme] = useState<EyeTheme>('paper');
 
   useEffect(() => {
     try {

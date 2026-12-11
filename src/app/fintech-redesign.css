@@ -7,179 +7,258 @@
    Zero #FFFFFF pure-white glare · Zero #000000 halation · Zero neon outlines
    ========================================================================== */
 
-/* 1. Theme Tokens — Default & Charcoal Dark */
+/* 1. Default Theme — Warm Paper 2.0 (暖砂纸感 · 浓墨高对比 + 四色矿物墨块) */
 :root,
-html[data-theme="charcoal"] {
-  --ui-canvas: #141820;
-  --ui-surface: #1b202b;
-  --ui-surface-past: #171c25;
-  --ui-surface-outside: #151922;
-  --ui-surface-hover: #222937;
-  --ui-surface-today: #1e2738;
-  --ui-inner: #212735;
-  --ui-masthead: rgba(23, 28, 38, 0.93);
-  --ui-line: #293140;
-  --ui-line-strong: #364054;
-  --ui-title: #d7deea;
-  --ui-body: #aeb7c8;
-  --ui-muted: #7a869e;
-  --ui-accent: #6b96e8;
-  --ui-accent-hover: #83a8ef;
-  --ui-accent-soft: rgba(107, 150, 232, 0.14);
-  --ui-accent-contrast: #10151f;
-
-  --ft-chip-hover: #232b3a;
-  --ft-chip-s5-bg: rgba(217, 117, 126, 0.08);
-  --ft-chip-insider-bg: rgba(74, 168, 122, 0.1);
-  --ft-insider-ink: #68c295;
-  --ft-insider-bg: rgba(74, 168, 122, 0.13);
-  --ft-insider-line: rgba(74, 168, 122, 0.24);
-
-  --ft-dot-s5: #d6747d;
-  --ft-dot-s4: #6b96e8;
-  --ft-dot-s3: #636f86;
-
-  --ft-up-ink: #65bf92;
-  --ft-up-bg: rgba(101, 191, 146, 0.13);
-  --ft-down-ink: #d87a83;
-  --ft-down-bg: rgba(216, 122, 131, 0.13);
-
-  --imp-5-ink: #e08a92;
-  --imp-5-bg: rgba(214, 116, 125, 0.14);
-  --imp-5-line: rgba(214, 116, 125, 0.27);
-  --imp-4-ink: #86abf0;
-  --imp-4-bg: rgba(107, 150, 232, 0.14);
-  --imp-4-line: rgba(107, 150, 232, 0.27);
-
-  --ui-macro: #6b96e8;
-  --ui-institutional: #54b09c;
-  --ui-derivatives: #9c86d8;
-  --ui-corporate: #CFA05A;
-  --ui-custom: #c97ba0;
-  --ui-urgent: #d6747d;
-  --ui-star: #cfa05a;
-  --ui-star-empty: #5a657a;
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.22);
-  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.24);
-  --shadow-popover: 0 18px 42px rgba(0, 0, 0, 0.48);
-  color-scheme: dark;
-}
-
-/* 2. Theme Tokens — Warm Paper (Claude / E-Ink Sandstone) */
 html[data-theme="paper"] {
-  --ui-canvas: #e9e4da;
-  --ui-surface: #f3efe6;
-  --ui-surface-past: #ece7dd;
-  --ui-surface-outside: #e5dfd4;
-  --ui-surface-hover: #eae4d8;
-  --ui-surface-today: #e6ecee;
-  --ui-inner: #e4dfd3;
-  --ui-masthead: rgba(241, 237, 228, 0.93);
-  --ui-line: #d5cec0;
-  --ui-line-strong: #c3bbaB;
-  --ui-title: #2b2926;
-  --ui-body: #4a4640;
-  --ui-muted: #767066;
-  --ui-accent: #3d6285;
-  --ui-accent-hover: #2f4f6e;
-  --ui-accent-soft: rgba(61, 98, 133, 0.11);
-  --ui-accent-contrast: #f7f5f0;
+  --ui-canvas: #dfd8ca;
+  --ui-surface: #faf6ee;
+  --ui-surface-past: #ece5d8;
+  --ui-surface-outside: #e1dacb;
+  --ui-surface-hover: #f2ece0;
+  --ui-surface-today: #e3eef9;
+  --ui-inner: #e7e0d2;
+  --ui-masthead: rgba(246, 241, 232, 0.96);
+  --ui-line: #c6bdaB;
+  --ui-line-strong: #afa490;
+  --ui-title: #171513;
+  --ui-body: #2c2925;
+  --ui-muted: #544e44;
+  --ui-accent: #1e568e;
+  --ui-accent-hover: #164370;
+  --ui-accent-soft: #d9e7f5;
+  --ui-accent-contrast: #faf8f3;
 
-  --ft-chip-hover: #e7e1d4;
-  --ft-chip-s5-bg: rgba(168, 80, 80, 0.07);
-  --ft-chip-insider-bg: rgba(46, 108, 78, 0.09);
-  --ft-insider-ink: #2c684b;
-  --ft-insider-bg: rgba(46, 108, 78, 0.1);
-  --ft-insider-line: rgba(46, 108, 78, 0.22);
+  /* Four Distinct Low-Glare Mineral Color Blocks */
+  --chip-insider-bg: #d3ecdd;
+  --chip-insider-border: #97c8ab;
+  --chip-insider-bar: #176943;
+  --chip-insider-ink: #0f3b26;
 
-  --ft-dot-s5: #a85252;
-  --ft-dot-s4: #3d6285;
-  --ft-dot-s3: #888175;
+  --chip-s5-bg: #f5dbd7;
+  --chip-s5-border: #dfa8a1;
+  --chip-s5-bar: #b6322d;
+  --chip-s5-ink: #2c1110;
+  --chip-s5-star: #9e2622;
 
-  --ft-up-ink: #2c684b;
-  --ft-up-bg: rgba(46, 108, 78, 0.1);
-  --ft-down-ink: #a14949;
-  --ft-down-bg: rgba(161, 73, 73, 0.1);
+  --chip-s4-bg: #dae8f6;
+  --chip-s4-border: #a5c2e0;
+  --chip-s4-bar: #1e568e;
+  --chip-s4-ink: #10243a;
+  --chip-s4-star: #1a4b7c;
 
-  --imp-5-ink: #994343;
-  --imp-5-bg: rgba(168, 82, 82, 0.11);
-  --imp-5-line: rgba(168, 82, 82, 0.24);
-  --imp-4-ink: #355778;
-  --imp-4-bg: rgba(61, 98, 133, 0.11);
-  --imp-4-line: rgba(61, 98, 133, 0.23);
+  --chip-s3-bg: #ebe5d7;
+  --chip-s3-past-bg: #e0d9c9;
+  --chip-s3-border: #c8beab;
+  --chip-s3-bar: #6d6456;
+  --chip-s3-ink: #221f1c;
 
-  --ui-macro: #3d6285;
-  --ui-institutional: #2f6c5d;
-  --ui-derivatives: #6b568c;
-  --ui-corporate: #8c6327;
-  --ui-custom: #8f4b68;
-  --ui-urgent: #a14949;
-  --ui-star: #8c6327;
-  --ui-star-empty: #999286;
+  --chip-focus-bg: #2a2622;
+  --chip-focus-ink: #faf6ee;
+  --chip-ticker-bg: rgba(30, 86, 142, 0.14);
+  --chip-ticker-ink: #163f69;
+  --ft-chip-hover: #e5decE;
 
-  --shadow-sm: 0 1px 2px rgba(45, 40, 32, 0.05);
-  --shadow-card: 0 2px 10px rgba(45, 40, 32, 0.06);
-  --shadow-popover: 0 18px 38px rgba(45, 40, 32, 0.15);
+  --ft-insider-ink: #16613e;
+  --ft-insider-bg: #d3ecdd;
+  --ft-insider-line: #97c8ab;
+
+  --ft-dot-s5: #b6322d;
+  --ft-dot-s4: #1e568e;
+  --ft-dot-s3: #6d6456;
+
+  --ft-up-ink: #16613e;
+  --ft-up-bg: #d3ecdd;
+  --ft-down-ink: #9e2b27;
+  --ft-down-bg: #f5dbd7;
+
+  --imp-5-ink: #94231f;
+  --imp-5-bg: #f5dbd7;
+  --imp-5-line: #dfa8a1;
+  --imp-4-ink: #194878;
+  --imp-4-bg: #dae8f6;
+  --imp-4-line: #a5c2e0;
+
+  --ui-macro: #1e568e;
+  --ui-institutional: #1c6654;
+  --ui-derivatives: #5c4582;
+  --ui-corporate: #825718;
+  --ui-custom: #873d5c;
+  --ui-urgent: #a32c28;
+  --ui-star: #825718;
+  --ui-star-empty: #8c8477;
+
+  --shadow-sm: 0 1px 2px rgba(38, 33, 26, 0.07);
+  --shadow-card: 0 2px 10px rgba(38, 33, 26, 0.08);
+  --shadow-popover: 0 18px 38px rgba(38, 33, 26, 0.18);
   color-scheme: light;
 }
 
-/* 3. Theme Tokens — Soft Mist (macOS / Nord Low-Glare Slate) */
+/* 2. Soft Mist (柔和雾灰 · 高辨识冷雾色块) */
 html[data-theme="mist"] {
-  --ui-canvas: #e2e6ed;
-  --ui-surface: #eceff4;
-  --ui-surface-past: #e6eaf0;
-  --ui-surface-outside: #dfe4ec;
-  --ui-surface-hover: #e2e7f0;
-  --ui-surface-today: #e1e8f2;
-  --ui-inner: #dce1ea;
-  --ui-masthead: rgba(234, 238, 244, 0.93);
-  --ui-line: #cfd6e1;
-  --ui-line-strong: #bcc4d2;
-  --ui-title: #242b36;
-  --ui-body: #434c5c;
-  --ui-muted: #6b7689;
-  --ui-accent: #436690;
-  --ui-accent-hover: #345378;
-  --ui-accent-soft: rgba(67, 102, 144, 0.12);
-  --ui-accent-contrast: #f4f6f9;
+  --ui-canvas: #d9dfe8;
+  --ui-surface: #f2f5f9;
+  --ui-surface-past: #e5eaf1;
+  --ui-surface-outside: #dce2eb;
+  --ui-surface-hover: #eaeff6;
+  --ui-surface-today: #dfeaf7;
+  --ui-inner: #dfe5ee;
+  --ui-masthead: rgba(240, 243, 248, 0.95);
+  --ui-line: #c2cbd8;
+  --ui-line-strong: #aab6c7;
+  --ui-title: #171e29;
+  --ui-body: #2d3646;
+  --ui-muted: #525e72;
+  --ui-accent: #24578f;
+  --ui-accent-hover: #1b4573;
+  --ui-accent-soft: #d8e6f6;
+  --ui-accent-contrast: #f5f8fc;
 
-  --ft-chip-hover: #dfe5ef;
-  --ft-chip-s5-bg: rgba(166, 82, 92, 0.07);
-  --ft-chip-insider-bg: rgba(47, 110, 83, 0.09);
-  --ft-insider-ink: #2d6c51;
-  --ft-insider-bg: rgba(47, 110, 83, 0.1);
-  --ft-insider-line: rgba(47, 110, 83, 0.22);
+  --chip-insider-bg: #d3ece0;
+  --chip-insider-border: #97cab1;
+  --chip-insider-bar: #196b48;
+  --chip-insider-ink: #103d29;
 
-  --ft-dot-s5: #a6525c;
-  --ft-dot-s4: #436690;
-  --ft-dot-s3: #7c8799;
+  --chip-s5-bg: #f4dce0;
+  --chip-s5-border: #dfaab2;
+  --chip-s5-bar: #b33341;
+  --chip-s5-ink: #2d1216;
+  --chip-s5-star: #9c2633;
 
-  --ft-up-ink: #2d6c51;
-  --ft-up-bg: rgba(47, 110, 83, 0.1);
-  --ft-down-ink: #9f4a54;
-  --ft-down-bg: rgba(159, 74, 84, 0.1);
+  --chip-s4-bg: #dae7f6;
+  --chip-s4-border: #a6c2e2;
+  --chip-s4-bar: #24578f;
+  --chip-s4-ink: #12263d;
+  --chip-s4-star: #1d4a7b;
 
-  --imp-5-ink: #96424c;
-  --imp-5-bg: rgba(166, 82, 92, 0.11);
-  --imp-5-line: rgba(166, 82, 92, 0.24);
-  --imp-4-ink: #37577d;
-  --imp-4-bg: rgba(67, 102, 144, 0.11);
-  --imp-4-line: rgba(67, 102, 144, 0.23);
+  --chip-s3-bg: #e5eaf1;
+  --chip-s3-past-bg: #dae1ec;
+  --chip-s3-border: #c1cbd9;
+  --chip-s3-bar: #637085;
+  --chip-s3-ink: #1f2733;
 
-  --ui-macro: #436690;
-  --ui-institutional: #316d62;
-  --ui-derivatives: #69588f;
-  --ui-corporate: #8a6429;
-  --ui-custom: #8c4d6b;
-  --ui-urgent: #9f4a54;
-  --ui-star: #8a6429;
-  --ui-star-empty: #8f99aa;
+  --chip-focus-bg: #222b38;
+  --chip-focus-ink: #f4f7fb;
+  --chip-ticker-bg: rgba(36, 87, 143, 0.14);
+  --chip-ticker-ink: #194270;
+  --ft-chip-hover: #dce4f0;
 
-  --shadow-sm: 0 1px 2px rgba(25, 35, 50, 0.05);
-  --shadow-card: 0 2px 10px rgba(25, 35, 50, 0.06);
-  --shadow-popover: 0 18px 38px rgba(25, 35, 50, 0.15);
+  --ft-insider-ink: #186343;
+  --ft-insider-bg: #d3ece0;
+  --ft-insider-line: #97cab1;
+
+  --ft-dot-s5: #b33341;
+  --ft-dot-s4: #24578f;
+  --ft-dot-s3: #637085;
+
+  --ft-up-ink: #186343;
+  --ft-up-bg: #d3ece0;
+  --ft-down-ink: #9c2936;
+  --ft-down-bg: #f4dce0;
+
+  --imp-5-ink: #942330;
+  --imp-5-bg: #f4dce0;
+  --imp-5-line: #dfaab2;
+  --imp-4-ink: #1c497a;
+  --imp-4-bg: #dae7f6;
+  --imp-4-line: #a6c2e2;
+
+  --ui-macro: #24578f;
+  --ui-institutional: #1f685c;
+  --ui-derivatives: #5c4a87;
+  --ui-corporate: #825a1d;
+  --ui-custom: #853f60;
+  --ui-urgent: #a32c39;
+  --ui-star: #825a1d;
+  --ui-star-empty: #838fa3;
+
+  --shadow-sm: 0 1px 2px rgba(20, 30, 45, 0.06);
+  --shadow-card: 0 2px 10px rgba(20, 30, 45, 0.08);
+  --shadow-popover: 0 18px 38px rgba(20, 30, 45, 0.17);
   color-scheme: light;
+}
+
+/* 3. Charcoal Dark (深炭暗夜 · 高辨识暗夜色块) */
+html[data-theme="charcoal"] {
+  --ui-canvas: #12161e;
+  --ui-surface: #1b212d;
+  --ui-surface-past: #161b25;
+  --ui-surface-outside: #131720;
+  --ui-surface-hover: #232a39;
+  --ui-surface-today: #1e293d;
+  --ui-inner: #222938;
+  --ui-masthead: rgba(22, 27, 37, 0.94);
+  --ui-line: #2d3648;
+  --ui-line-strong: #3d485f;
+  --ui-title: #e3e8f2;
+  --ui-body: #bcc5d6;
+  --ui-muted: #8894ab;
+  --ui-accent: #6e9bf0;
+  --ui-accent-hover: #86adf4;
+  --ui-accent-soft: rgba(110, 155, 240, 0.18);
+  --ui-accent-contrast: #0f141d;
+
+  --chip-insider-bg: #183228;
+  --chip-insider-border: #285743;
+  --chip-insider-bar: #4cc38a;
+  --chip-insider-ink: #d5f3e4;
+
+  --chip-s5-bg: #351e24;
+  --chip-s5-border: #5e313b;
+  --chip-s5-bar: #e56b77;
+  --chip-s5-ink: #f7dfe2;
+  --chip-s5-star: #f28b95;
+
+  --chip-s4-bg: #1c2a40;
+  --chip-s4-border: #314b73;
+  --chip-s4-bar: #6e9bf0;
+  --chip-s4-ink: #dce8fc;
+  --chip-s4-star: #8eb4f7;
+
+  --chip-s3-bg: #232a38;
+  --chip-s3-past-bg: #1e2431;
+  --chip-s3-border: #333d52;
+  --chip-s3-bar: #7a879e;
+  --chip-s3-ink: #d5dceb;
+
+  --chip-focus-bg: #324361;
+  --chip-focus-ink: #eef3fc;
+  --chip-ticker-bg: rgba(110, 155, 240, 0.18);
+  --chip-ticker-ink: #9dc0fa;
+  --ft-chip-hover: #2a3346;
+
+  --ft-insider-ink: #64cb98;
+  --ft-insider-bg: rgba(76, 195, 138, 0.16);
+  --ft-insider-line: rgba(76, 195, 138, 0.32);
+
+  --ft-dot-s5: #e56b77;
+  --ft-dot-s4: #6e9bf0;
+  --ft-dot-s3: #7a879e;
+
+  --ft-up-ink: #64cb98;
+  --ft-up-bg: rgba(76, 195, 138, 0.16);
+  --ft-down-ink: #e57a84;
+  --ft-down-bg: rgba(229, 107, 119, 0.16);
+
+  --imp-5-ink: #f09099;
+  --imp-5-bg: rgba(229, 107, 119, 0.17);
+  --imp-5-line: rgba(229, 107, 119, 0.34);
+  --imp-4-ink: #92b6f7;
+  --imp-4-bg: rgba(110, 155, 240, 0.17);
+  --imp-4-line: rgba(110, 155, 240, 0.34);
+
+  --ui-macro: #6e9bf0;
+  --ui-institutional: #58b8a3;
+  --ui-derivatives: #a58fe0;
+  --ui-corporate: #d6a65c;
+  --ui-custom: #d182a7;
+  --ui-urgent: #e56b77;
+  --ui-star: #d6a65c;
+  --ui-star-empty: #616d84;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --shadow-popover: 0 18px 42px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
 }
 
 /* Bridge legacy aliases */
@@ -454,32 +533,32 @@ body,
   text-align: left;
 }
 
-/* Soft low-contrast ticker pill — NO harsh black box */
+/* Crisp Warm Espresso Ticker Pill — instant legibility without cold black glare */
 .ft-ticker-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 2px 7px;
   border-radius: 5px;
-  background: var(--ui-accent-soft);
-  color: var(--ui-accent);
+  background: var(--chip-focus-bg);
+  color: var(--chip-focus-ink);
   font-size: 12px;
-  font-weight: 750;
+  font-weight: 800;
   letter-spacing: 0.03em;
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
 
 .ft-company-name {
-  font-size: 13.5px;
-  font-weight: 650;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--ui-title);
   white-space: nowrap;
 }
 
 .ft-quote-num {
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 750;
   color: var(--ui-title);
   font-variant-numeric: tabular-nums;
   margin-left: auto;
@@ -487,12 +566,12 @@ body,
 
 .ft-quote-chg {
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  padding: 1px 5px;
+  padding: 1px 6px;
   border-radius: 4px;
   background: var(--ui-inner);
-  color: var(--ui-muted);
+  color: var(--ui-body);
 }
 
 .ft-quote-chg.up {
@@ -506,7 +585,8 @@ body,
 }
 
 .ft-event-count {
-  font-size: 11.5px;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--ui-muted);
   white-space: nowrap;
 }
@@ -515,13 +595,13 @@ body,
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 5px;
   border: 1px solid var(--ui-line);
   background: var(--ui-inner);
-  color: var(--ui-body);
-  font-size: 11.5px;
-  font-weight: 650;
+  color: var(--ui-title);
+  font-size: 12px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   white-space: nowrap;
@@ -552,13 +632,14 @@ body,
   gap: 6px;
   width: 100%;
   min-width: 0;
-  padding: 3px 4px 1px;
+  padding: 4px 4px 1px;
   border: 0;
   border-top: 1px solid var(--ui-line);
   margin-top: 2px;
   background: transparent;
   color: var(--ui-body);
-  font-size: 12px;
+  font-size: 12.5px;
+  font-weight: 560;
   cursor: pointer;
   text-align: left;
 }
@@ -569,11 +650,12 @@ body,
 
 .ft-latest-link.is-insider {
   color: var(--ft-insider-ink);
+  font-weight: 650;
 }
 
 .ft-latest-link > time {
-  font-size: 11px;
-  font-weight: 650;
+  font-size: 11.5px;
+  font-weight: 700;
   color: var(--ui-muted);
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
@@ -589,7 +671,7 @@ body,
 
 .ft-latest-link > svg {
   flex-shrink: 0;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 .ft-insider-cta {
@@ -598,17 +680,17 @@ body,
   gap: 10px;
   padding: 8px 14px;
   border-radius: 10px;
-  background: var(--ui-surface);
-  border: 1px solid var(--ft-insider-line);
-  color: var(--ft-insider-ink);
+  background: var(--chip-insider-bg);
+  border: 1px solid var(--chip-insider-border);
+  color: var(--chip-insider-ink);
   cursor: pointer;
   text-align: left;
   white-space: nowrap;
-  transition: background-color 0.14s ease;
+  transition: filter 0.14s ease;
 }
 
 .ft-insider-cta:hover {
-  background: var(--ft-insider-bg);
+  filter: brightness(0.97);
 }
 
 .ft-insider-cta-text {
@@ -1135,11 +1217,11 @@ body,
   color: var(--ui-muted);
 }
 
-/* Borderless Editorial Event Rows — Zero Colored Outlines, Zero Black Boxes */
+/* Four Distinct Mineral Ink Color Blocks — Clear Visual Hierarchy Without Glare */
 .ft-day-events {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -1147,89 +1229,101 @@ body,
   display: block;
   width: 100%;
   min-width: 0;
-  padding: 4px 6px;
-  border: 0;
+  padding: 4px 6px 4px 7px;
   border-radius: 5px;
-  background: transparent;
-  color: var(--ui-body);
+  border: 1px solid var(--chip-s3-border);
+  border-left: 3.5px solid var(--chip-s3-bar);
+  background: var(--chip-s3-bg);
+  color: var(--chip-s3-ink);
   font-size: 12.5px;
   line-height: 1.35;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.12s ease, color 0.12s ease;
+  transition: filter 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.ft-day.is-past:not(.is-today) .ft-chip.tone-s3,
+.ft-day.is-past:not(.is-today) .ft-chip.tone-s2 {
+  background: var(--chip-s3-past-bg);
 }
 
 .ft-chip.tone-insider {
-  background: var(--ft-chip-insider-bg);
+  background: var(--chip-insider-bg);
+  border-color: var(--chip-insider-border);
+  border-left-color: var(--chip-insider-bar);
+  color: var(--chip-insider-ink);
 }
 
 .ft-chip.tone-s5 {
-  background: var(--ft-chip-s5-bg);
+  background: var(--chip-s5-bg);
+  border-color: var(--chip-s5-border);
+  border-left-color: var(--chip-s5-bar);
+  color: var(--chip-s5-ink);
+}
+
+.ft-chip.tone-s4 {
+  background: var(--chip-s4-bg);
+  border-color: var(--chip-s4-border);
+  border-left-color: var(--chip-s4-bar);
+  color: var(--chip-s4-ink);
+}
+
+.ft-chip.is-window {
+  border-style: dashed;
+  border-left-style: solid;
 }
 
 .ft-day.is-outside .ft-chip {
-  opacity: 0.52;
-}
-
-.ft-day.is-past:not(.is-today) .ft-chip:not(.is-selected) {
-  opacity: 0.82;
+  opacity: 0.6;
 }
 
 .ft-chip:hover {
-  background: var(--ft-chip-hover);
+  transform: translateY(-0.5px);
+  filter: brightness(0.97);
+  box-shadow: var(--shadow-sm);
   opacity: 1 !important;
 }
 
 .ft-chip.is-selected {
-  background: var(--ui-accent-soft);
-  color: var(--ui-title);
+  box-shadow: 0 0 0 1.5px var(--ui-accent);
   opacity: 1 !important;
 }
 
 .ft-chip-row {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
   width: 100%;
 }
 
-.ft-chip-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ft-dot-s3);
-  flex-shrink: 0;
-}
-
-.ft-chip.tone-insider .ft-chip-dot { background: var(--ft-insider-ink); }
-.ft-chip.tone-s5 .ft-chip-dot      { background: var(--ft-dot-s5); }
-.ft-chip.tone-s4 .ft-chip-dot      { background: var(--ft-dot-s4); }
-
 .ft-chip-tag.insider {
   padding: 0 4px;
   border-radius: 3px;
-  background: var(--ft-insider-bg);
-  color: var(--ft-insider-ink);
+  background: var(--chip-insider-bar);
+  color: var(--ui-accent-contrast);
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 750;
+  line-height: 1.45;
   flex-shrink: 0;
 }
 
 .ft-chip-symbol {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--ui-accent);
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--chip-ticker-bg);
+  color: var(--chip-ticker-ink);
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
   flex-shrink: 0;
 }
 
 .ft-chip-symbol.focus {
-  padding: 0 4px;
-  border-radius: 3px;
-  background: var(--ui-accent-soft);
-  color: var(--ui-accent);
+  background: var(--chip-focus-bg);
+  color: var(--chip-focus-ink);
 }
 
 .ft-chip-title {
@@ -1238,22 +1332,32 @@ body,
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 530;
-  color: var(--ui-title);
+  font-weight: 600;
+  color: inherit;
 }
 
 .ft-chip.tone-s5 .ft-chip-title {
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .ft-chip-time {
-  font-size: 10.5px;
+  font-size: 11px;
+  font-weight: 600;
   color: var(--ui-muted);
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
 
-/* Quiet Bottom Legend */
+.ft-chip-star {
+  font-size: 10.5px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.ft-chip-star.s5 { color: var(--chip-s5-star); }
+.ft-chip-star.s4 { color: var(--chip-s4-star); }
+
+/* Clear Mineral Block Legend */
 .ft-calendar-legend {
   display: flex;
   flex-wrap: wrap;
@@ -1264,7 +1368,7 @@ body,
   border-radius: 9px;
   background: var(--ui-surface);
   border: 1px solid var(--ui-line);
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--ui-muted);
 }
 
@@ -1272,20 +1376,36 @@ body,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-weight: 560;
-  color: var(--ui-body);
+  font-weight: 650;
+  color: var(--ui-title);
 }
 
 .ft-legend-bar {
   display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  width: 14px;
+  height: 11px;
+  border-radius: 3px;
 }
-.ft-legend-bar.insider { background: var(--ft-insider-ink); }
-.ft-legend-bar.s5      { background: var(--ft-dot-s5); }
-.ft-legend-bar.s4      { background: var(--ft-dot-s4); }
-.ft-legend-bar.s3      { background: var(--ft-dot-s3); }
+.ft-legend-bar.insider {
+  background: var(--chip-insider-bg);
+  border: 1px solid var(--chip-insider-border);
+  border-left: 3px solid var(--chip-insider-bar);
+}
+.ft-legend-bar.s5 {
+  background: var(--chip-s5-bg);
+  border: 1px solid var(--chip-s5-border);
+  border-left: 3px solid var(--chip-s5-bar);
+}
+.ft-legend-bar.s4 {
+  background: var(--chip-s4-bg);
+  border: 1px solid var(--chip-s4-border);
+  border-left: 3px solid var(--chip-s4-bar);
+}
+.ft-legend-bar.s3 {
+  background: var(--chip-s3-bg);
+  border: 1px solid var(--chip-s3-border);
+  border-left: 3px solid var(--chip-s3-bar);
+}
 
 .ft-legend-hint {
   margin-left: auto;
