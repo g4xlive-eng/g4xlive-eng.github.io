@@ -1,0 +1,526 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-02T14:45:10.358693Z",
+  "title": "Design System: ICMF 机构周期日历",
+  "extensions": {
+    "colorMeta": {
+      "canvas": {
+        "role": "neutral",
+        "displayName": "页面暖灰"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "白色工作面"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "深墨"
+      },
+      "body": {
+        "role": "neutral",
+        "displayName": "正文灰"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "辅助深灰"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "细分隔"
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "操作深绿"
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "操作悬停深绿"
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "浅绿选中底"
+      },
+      "macro": {
+        "role": "secondary",
+        "displayName": "宏观蓝"
+      },
+      "institutional": {
+        "role": "secondary",
+        "displayName": "机构绿"
+      },
+      "derivatives": {
+        "role": "secondary",
+        "displayName": "衍生品紫"
+      },
+      "corporate": {
+        "role": "secondary",
+        "displayName": "公司金"
+      },
+      "custom": {
+        "role": "secondary",
+        "displayName": "自定义玫红"
+      },
+      "urgent": {
+        "role": "secondary",
+        "displayName": "紧迫红"
+      },
+      "star": {
+        "role": "neutral",
+        "displayName": "统一深色星字"
+      },
+      "surface-subtle": {
+        "role": "neutral",
+        "displayName": "内层弱底色"
+      },
+      "star-empty": {
+        "role": "neutral",
+        "displayName": "未填充星"
+      },
+      "planned": {
+        "role": "secondary",
+        "displayName": "计划蓝"
+      },
+      "importance-5": {
+        "role": "secondary",
+        "displayName": "5星核心粉红框底色"
+      },
+      "importance-4": {
+        "role": "secondary",
+        "displayName": "4星重点橙框底色"
+      },
+      "importance-3": {
+        "role": "secondary",
+        "displayName": "3星常规蓝框底色"
+      },
+      "importance-2": {
+        "role": "secondary",
+        "displayName": "2星辅助紫框底色"
+      },
+      "importance-1": {
+        "role": "secondary",
+        "displayName": "1星背景灰蓝框底色"
+      },
+      "event-ink": {
+        "role": "neutral",
+        "displayName": "统一事件深色文字"
+      },
+      "importance-5-row": {
+        "role": "secondary",
+        "displayName": "5星事件行底色"
+      },
+      "importance-5-border": {
+        "role": "secondary",
+        "displayName": "5星小框边框"
+      },
+      "importance-4-row": {
+        "role": "secondary",
+        "displayName": "4星事件行底色"
+      },
+      "importance-4-border": {
+        "role": "secondary",
+        "displayName": "4星小框边框"
+      },
+      "importance-3-row": {
+        "role": "secondary",
+        "displayName": "3星事件行底色"
+      },
+      "importance-3-border": {
+        "role": "secondary",
+        "displayName": "3星小框边框"
+      },
+      "importance-2-row": {
+        "role": "secondary",
+        "displayName": "2星事件行底色"
+      },
+      "importance-2-border": {
+        "role": "secondary",
+        "displayName": "2星小框边框"
+      },
+      "importance-1-row": {
+        "role": "secondary",
+        "displayName": "1星事件行底色"
+      },
+      "importance-1-border": {
+        "role": "secondary",
+        "displayName": "1星小框边框"
+      }
+    },
+    "typographyMeta": {
+      "month-wide": {
+        "displayName": "宽屏年月",
+        "purpose": "2400px 及以上的月份主标题。"
+      },
+      "event-wide": {
+        "displayName": "宽屏事件",
+        "purpose": "3440×1440 显示器上的事件扫描锚点。"
+      },
+      "body": {
+        "displayName": "正文",
+        "purpose": "中性深色正文与信息阅读。"
+      },
+      "detail-body": {
+        "displayName": "证据正文",
+        "purpose": "事件说明、观察条件与笔记。"
+      },
+      "label": {
+        "displayName": "标签",
+        "purpose": "控件及辅助说明。"
+      },
+      "nav": {
+        "displayName": "导航",
+        "purpose": "常规入口；当前页面另用较高字重。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "filter-panel",
+        "value": "0 12px 32px #1828211a",
+        "purpose": "筛选浮层。"
+      },
+      {
+        "name": "drawer",
+        "value": "-12px 0 42px #1828211a",
+        "purpose": "右侧事件详情。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "button-background",
+        "value": "background .15s",
+        "purpose": "既有按钮背景状态过渡。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile-max",
+        "value": "700px"
+      },
+      {
+        "name": "compact-desktop-max",
+        "value": "1150px"
+      },
+      {
+        "name": "ultrawide-min",
+        "value": "2400px"
+      }
+    ],
+    "designDecision": {
+      "selectedOption": "B",
+      "confirmedOn": "2026-11-02",
+      "reference": "../icmf-design-options/b.html",
+      "paletteSource": "../icmf-design-options/b.css",
+      "palette": {
+        "canvas": "#f5f5f1",
+        "surface": "#fff",
+        "ink": "#182821",
+        "body": "#34443c",
+        "muted": "#455448",
+        "line": "#dce2dc",
+        "accent": "#155b48",
+        "accentDeep": "#0b4737",
+        "accentSoft": "#edf4ef",
+        "star": "#17212d",
+        "planned": "#2f6293",
+        "importance-5": "#f1aab6",
+        "importance-4": "#f4c26c",
+        "importance-3": "#a9cdf8",
+        "importance-2": "#cfb2f1",
+        "importance-1": "#c2cedd",
+        "eventInk": "#17212d",
+        "importance-5-row": "#f5c7ce",
+        "importance-5-border": "#c64862",
+        "importance-4-row": "#f8ddb0",
+        "importance-4-border": "#b27820",
+        "importance-3-row": "#cfe0f7",
+        "importance-3-border": "#3b75b4",
+        "importance-2-row": "#e2d2f5",
+        "importance-2-border": "#8660b5",
+        "importance-1-row": "#dce3ec",
+        "importance-1-border": "#64748b"
+      },
+      "constraints": [
+        "3440×1440宽屏与可调大字号",
+        "Noto Sans SC Variable与可读深色文字",
+        "七列月历、财报市场/行业双星和独立紧迫度",
+        "保留数据来源、日期、缺项与未核验状态"
+      ],
+      "functionBoundaries": {
+        "calendar": "B日历：日期、事件与三阶段窗口",
+        "dailyBrief": "未来盘前简报：重点事件、新闻、快讯与观点；独立时效与来源",
+        "temperature": "在线温度研究：价格状态和评分定义，不用新闻热度替代",
+        "review": "在线复盘：事前记录、22份不可变归档及T+1/T+3/T+5验证"
+      },
+      "implementationNote": "本轮三个主模块均接入线上站点；个人记录按登录用户ID分区保存。温度快照仍截至2026-10-02，不代表新增实时行情、新闻或EPS预期数据源。 最新星级表达使用有色实底小框与统一深色事件文字，不再按星级染色字体。"
+    },
+    "cloudResearchIntegration": {
+      "recordedOn": "2026-11-02",
+      "modules": {
+        "calendar": {
+          "route": "#calendar",
+          "responsibility": "日期、事件、来源与三阶段窗口"
+        },
+        "temperature": {
+          "route": "#temperature",
+          "responsibility": "独立价格状态、板块与个股证据",
+          "assetCount": 292,
+          "sectorCount": 8,
+          "assetsWithHistory": 284,
+          "snapshotAsOf": "2026-10-02",
+          "realtimeClaim": false
+        },
+        "review": {
+          "route": "#review",
+          "responsibility": "事前观察与T+1/T+3/T+5逐节点验证",
+          "immutableArchiveCount": 22,
+          "archiveDateCount": 13,
+          "missingEvidence": "待验证，不填0，不以当前报价回填过去"
+        }
+      },
+      "personalRecords": {
+        "storage": "D1",
+        "partition": "oai-authenticated-user-id",
+        "browserRecoveryCopy": true,
+        "concurrency": "CAS修订号与三方合并；冲突保留双方并显式选择",
+        "legacyLocalMigration": "原本机研究备份JSON导出，再在线上导入；不跨来源自动读取",
+        "saveTruth": "仅服务器保存确认后显示已保存云端"
+      },
+      "importance": {
+        "levels": [
+          {
+            "stars": 5,
+            "label": "核心",
+            "displayName": "粉红框",
+            "rowBackground": "#f5c7ce",
+            "backgroundColor": "#f1aab6",
+            "borderColor": "#c64862",
+            "color": "#f1aab6",
+            "textColor": "#17212d"
+          },
+          {
+            "stars": 4,
+            "label": "重点",
+            "displayName": "橙框",
+            "rowBackground": "#f8ddb0",
+            "backgroundColor": "#f4c26c",
+            "borderColor": "#b27820",
+            "color": "#f4c26c",
+            "textColor": "#17212d"
+          },
+          {
+            "stars": 3,
+            "label": "常规",
+            "displayName": "蓝框",
+            "rowBackground": "#cfe0f7",
+            "backgroundColor": "#a9cdf8",
+            "borderColor": "#3b75b4",
+            "color": "#a9cdf8",
+            "textColor": "#17212d"
+          },
+          {
+            "stars": 2,
+            "label": "辅助",
+            "displayName": "紫框",
+            "rowBackground": "#e2d2f5",
+            "backgroundColor": "#cfb2f1",
+            "borderColor": "#8660b5",
+            "color": "#cfb2f1",
+            "textColor": "#17212d"
+          },
+          {
+            "stars": 1,
+            "label": "背景",
+            "displayName": "灰蓝框",
+            "rowBackground": "#dce3ec",
+            "backgroundColor": "#c2cedd",
+            "borderColor": "#64748b",
+            "color": "#c2cedd",
+            "textColor": "#17212d"
+          }
+        ],
+        "corporateRule": "市场与行业星级分别保留，统一排序、分档和筛选取较高值",
+        "independentFrom": [
+          "温度",
+          "风险闸门",
+          "时间紧迫度",
+          "价格方向"
+        ],
+        "colorRule": "颜色仅用于星级小框与事件行的底色、边框；标题、说明、星字统一#17212d。市场／行业双星各自放对应等级色框，统一排序和筛选仍取较高值；不修改温度、风险、紧迫度、方向或评分。"
+      }
+    },
+    "importanceColorSystem": {
+      "recordedOn": "2026-11-02",
+      "levels": [
+        {
+          "stars": 5,
+          "label": "核心",
+          "displayName": "粉红框",
+          "rowBackground": "#f5c7ce",
+          "backgroundColor": "#f1aab6",
+          "borderColor": "#c64862",
+          "color": "#f1aab6",
+          "textColor": "#17212d"
+        },
+        {
+          "stars": 4,
+          "label": "重点",
+          "displayName": "橙框",
+          "rowBackground": "#f8ddb0",
+          "backgroundColor": "#f4c26c",
+          "borderColor": "#b27820",
+          "color": "#f4c26c",
+          "textColor": "#17212d"
+        },
+        {
+          "stars": 3,
+          "label": "常规",
+          "displayName": "蓝框",
+          "rowBackground": "#cfe0f7",
+          "backgroundColor": "#a9cdf8",
+          "borderColor": "#3b75b4",
+          "color": "#a9cdf8",
+          "textColor": "#17212d"
+        },
+        {
+          "stars": 2,
+          "label": "辅助",
+          "displayName": "紫框",
+          "rowBackground": "#e2d2f5",
+          "backgroundColor": "#cfb2f1",
+          "borderColor": "#8660b5",
+          "color": "#cfb2f1",
+          "textColor": "#17212d"
+        },
+        {
+          "stars": 1,
+          "label": "背景",
+          "displayName": "灰蓝框",
+          "rowBackground": "#dce3ec",
+          "backgroundColor": "#c2cedd",
+          "borderColor": "#64748b",
+          "color": "#c2cedd",
+          "textColor": "#17212d"
+        }
+      ],
+      "supportingText": "#455448",
+      "application": "颜色仅用于星级小框与事件行的底色、边框；标题、说明、星字统一#17212d。市场／行业双星各自放对应等级色框，统一排序和筛选仍取较高值；不修改温度、风险、紧迫度、方向或评分。",
+      "independentFrom": [
+        "事件分类",
+        "时间紧迫度",
+        "温度分",
+        "风险闸门",
+        "价格方向"
+      ],
+      "textColor": "#17212d",
+      "minimumContrastOnBoxBackgrounds": 8.6429,
+      "minimumContrastOnRowBackgrounds": 10.793
+    }
+  },
+  "components": [
+    {
+      "name": "主要操作",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "对应现有主按钮；深绿底白字。",
+      "html": "<button class=\"ds-button-primary\" type=\"button\">新建事件</button>",
+      "css": ".ds-button-primary{font-family:'Noto Sans SC Variable','Microsoft YaHei UI',sans-serif;font-size:calc(15px * var(--read-scale,1.1));font-weight:550;min-height:40px;padding:8px 13px;background:var(--ui-accent,#155b48);color:var(--ui-surface,#fff);border:1px solid var(--ui-accent,#155b48);border-radius:8px;cursor:pointer;}.ds-button-primary:hover{background:var(--ui-accent-hover,#0b4737);}.ds-button-primary:focus-visible{outline:3px solid var(--ui-accent,#155b48);outline-offset:3px;}.ds-button-primary:disabled{background:#edf1f6;color:#66768a;border-color:#d7dfe9;cursor:not-allowed;}"
+    },
+    {
+      "name": "次要操作",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "对应白底深字的次按钮。",
+      "html": "<button class=\"ds-button-secondary\" type=\"button\">导出日历</button>",
+      "css": ".ds-button-secondary{font-family:'Noto Sans SC Variable','Microsoft YaHei UI',sans-serif;font-size:calc(15px * var(--read-scale,1.1));font-weight:550;min-height:40px;padding:8px 13px;color:var(--ui-body,#34443c);background:var(--ui-surface,#fff);border:1px solid var(--ui-line,#dce2dc);border-radius:8px;cursor:pointer;}.ds-button-secondary:hover{color:var(--ui-accent,#155b48);background:var(--ui-inner,#f5f7fa);border-color:#9fb3d2;}.ds-button-secondary:focus-visible{outline:3px solid var(--ui-accent,#155b48);outline-offset:3px;}"
+    },
+    {
+      "name": "月份输入",
+      "kind": "input",
+      "description": "原生月份控件使用同一字体、白色工作面与细边框。",
+      "html": "<label class=\"ds-month-label\">跳转月份<input class=\"ds-month-input\" type=\"month\" aria-label=\"跳转月份\"/></label>",
+      "css": ".ds-month-label{display:inline-flex;align-items:center;gap:8px;font-family:'Noto Sans SC Variable','Microsoft YaHei UI',sans-serif;color:var(--ui-body,#34443c);}.ds-month-input{font:inherit;min-height:42px;width:177px;padding:5px 10px;color:var(--ui-body,#34443c);background:var(--ui-surface,#fff);border:1px solid var(--ui-line,#dce2dc);border-radius:8px;caret-color:var(--ui-accent,#155b48);}.ds-month-input:hover{border-color:#9fb3d2;}.ds-month-input:focus-visible{border-color:var(--ui-accent,#155b48);outline:3px solid var(--ui-accent,#155b48);outline-offset:3px;}"
+    },
+    {
+      "name": "当前导航",
+      "kind": "nav",
+      "refersTo": "nav-active",
+      "description": "普通入口安静；当前入口采用浅绿底和较高字重。",
+      "html": "<nav class=\"ds-nav\" aria-label=\"导航样例\"><button class=\"ds-nav-link ds-nav-active\" type=\"button\" aria-current=\"page\">周期日历</button><button class=\"ds-nav-link\" type=\"button\">观察与复盘</button></nav>",
+      "css": ".ds-nav{display:flex;flex-direction:column;gap:4px;max-width:240px;font-family:'Noto Sans SC Variable','Microsoft YaHei UI',sans-serif;}.ds-nav-link{display:flex;align-items:center;width:100%;min-height:46px;padding:10px 12px;font-family:inherit;font-size:calc(16px * var(--read-scale,1.1));font-weight:450;line-height:1.5;border:1px solid transparent;border-radius:8px;text-align:left;background:var(--ui-surface,#fff);color:var(--ui-body,#34443c);cursor:pointer;}.ds-nav-link:hover{background:var(--ui-inner,#f5f7fa);color:var(--ui-title,#182821);}.ds-nav-active{background:var(--ui-accent-soft,#edf4ef);color:var(--ui-accent,#155b48);font-weight:600;}.ds-nav-link:focus-visible{outline:3px solid var(--ui-accent,#155b48);outline-offset:3px;}"
+    },
+    {
+      "name": "分类标签",
+      "kind": "chip",
+      "description": "短标签承载分类，正文不继承分类色。",
+      "html": "<span class=\"ds-category\" tabindex=\"0\">宏观与财政</span>",
+      "css": ".ds-category{display:inline-flex;align-items:center;gap:6px;font-family:'Noto Sans SC Variable','Microsoft YaHei UI',sans-serif;font-weight:500;padding:2px 6px;line-height:1.6;white-space:nowrap;border-radius:4px;color:var(--ui-macro,#2d5e96);background:#edf3ff;border:1px solid #d2dff4;}.ds-category:focus-visible{outline:3px solid var(--ui-accent,#155b48);outline-offset:3px;}"
+    },
+    {
+      "name": "研究容器",
+      "kind": "card",
+      "refersTo": "calendar",
+      "description": "单层白底、细边界，无装饰性阴影。",
+      "html": "<section class=\"ds-panel\"><h3 class=\"ds-panel-title\">观察与验证</h3><p class=\"ds-panel-body\">阅读事件来源、研究条件与后续证据。</p></section>",
+      "css": ".ds-panel{font-family:'Noto Sans SC Variable','Microsoft YaHei UI',sans-serif;background:var(--ui-surface,#fff);color:var(--ui-body,#34443c);border:1px solid var(--ui-line,#dce2dc);border-radius:12px;padding:24px;box-shadow:none;}.ds-panel-title{margin:0 0 12px;color:var(--ui-title,#182821);font-weight:650;}.ds-panel-body{margin:0;font-size:18px;font-weight:400;line-height:1.85;}"
+    },
+    {
+      "name": "财报日历节点",
+      "kind": "custom",
+      "refersTo": "event",
+      "description": "示意节点：彩色实底事件小框、统一深色标题；市场／行业双星各自使用对应等级小框，细条仅表示紧迫度。",
+      "html": "<button class=\"ds-calendar-event\" type=\"button\"><span class=\"ds-event-title\">公司财报 / 电话会（示例）</span><span class=\"ds-event-stars\"><b class=\"ds-star-box ds-star-3\">市★3</b><b class=\"ds-star-box ds-star-5\">行★5</b></span><span class=\"ds-event-meter\" aria-hidden=\"true\"><i></i></span></button>",
+      "css": ".ds-calendar-event{position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:52px;min-width:0;width:100%;max-width:390px;padding:1px 6px;font-family:'Noto Sans SC Variable','Microsoft YaHei UI',sans-serif;text-align:left;background:#f5c7ce;color:#17212d;border:1px solid #c64862;border-radius:7px;box-shadow:none;cursor:pointer;}.ds-event-title{font-size:calc(20px * var(--read-scale,1.1));font-weight:650;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.ds-event-stars{display:flex;align-items:center;gap:6px;padding-right:50px;color:#17212d;}.ds-star-box{display:inline-block;padding:0 4px;font-size:calc(16px * var(--read-scale,1.1));font-weight:650;line-height:1.18;border:1px solid;border-radius:4px;color:#17212d;}.ds-star-3{background:#a9cdf8;border-color:#3b75b4;}.ds-star-5{background:#f1aab6;border-color:#c64862;}.ds-event-meter{position:absolute;right:8px;bottom:7px;width:40px;height:3px;border-radius:3px;background:#dce2eb;overflow:hidden;}.ds-event-meter>i{display:block;height:100%;width:60%;background:var(--ui-urgent,#b63e43);}.ds-calendar-event:hover{outline:1px solid #17212d;}.ds-calendar-event:focus-visible{outline:3px solid var(--ui-accent,#155b48);outline-offset:3px;}"
+    }
+  ],
+  "narrative": {
+    "overview": "本文件记录 2026-11-02 用户已选择的 B 方案及 ICMF 界面约束。它服务于重复扫描事件、核对日期、阅读证据的工作流程；采用浅色背景、深色正文和深绿色操作，按用户确认的 3440×1440、大字号与七列日历要求组织界面。\n\n用户明确选择了 `icmf-design-options/b.html` 的 B 方案；配色以 `../icmf-design-options/b.css` 为参照：暖灰、白色、深绿与深墨字，强调研报式阅读与事件扫描。原有字体、阅读倍率及业务约束保留。现有事件、星级、评分、来源、未核验状态与研究记录仍由业务层管理。\n\nB日历负责日期、事件与三阶段窗口；未来盘前简报负责重点事件、新闻、快讯和观点；温度研究保持价格状态与评分定义；复盘保留事前记录、发布结果及验证。四者通过公司代码、事件ID和来源联动，不把新闻全文塞入日格，也不用新闻热度替代温度评分。\r\n\n本轮三个主模块均接入同一线上站点：`#calendar` 事件日历、`#temperature` 温度研究、`#review` 观察复盘。温度保留292项资产、8个板块和284项资产的历史温度序列，行情仍截至2026-10-02；复盘保留22份不可变归档，按T+1／T+3／T+5逐节点显示可验证指标与缺项。界面迁移不承诺实时行情，也不回填缺少的历史证据。\n\n个人记录由按登录用户ID分区的D1保存，浏览器另留恢复副本。界面持续显示连接、同步、保存、离线和冲突状态；CAS修订控制及三方合并保留并发修改，冲突须显式选择。旧本机笔记通过研究备份导出／导入迁移，不假装跨来源自动读取。",
+    "keyCharacteristics": [
+      "B 方案：暖灰页面、白色工作面、深绿操作与深色文字",
+      "单一中文可变字体，字重区分层级",
+      "七列月历，财报双星独立次行",
+      "分类、重要性与时间紧迫度分别编码",
+      "三个主入口均在线，研究对象通过公司代码与事件ID联动",
+      "云端记录状态可辨，历史行情日期与证据缺项持续可见",
+      "五档重要性以有色小框的底色、边框和星数表达；事件文字统一深色"
+    ],
+    "rules": [
+      {
+        "name": "The Semantic Separation Rule",
+        "body": "分类色点、重要性星级和紧迫度进度条各自承载一种信息，不相互替代。",
+        "section": "colors"
+      },
+      {
+        "name": "The Type Role Rule",
+        "body": "先用字号、字重与间距表达信息层级，再使用颜色表达操作或状态。",
+        "section": "typography"
+      },
+      {
+        "name": "The Workflow Boundary Rule",
+        "body": "B日历、未来盘前简报、温度研究与复盘职责明确；通过代码、事件ID与来源联动，日格不放新闻全文。",
+        "section": "layout"
+      },
+      {
+        "name": "The Cloud Evidence Rule",
+        "body": "个人记录按登录用户ID分区、CAS并发控制并保留浏览器恢复副本；旧本机笔记通过导出导入迁移；历史快照日期与缺项持续可见。",
+        "section": "components"
+      },
+      {
+        "name": "The Importance Tier Rule",
+        "body": "颜色仅用于星级小框与事件行的底色、边框；标题、说明、星字统一#17212d。市场／行业双星各自放对应等级色框，统一排序和筛选仍取较高值；不修改温度、风险、紧迫度、方向或评分。",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do 使用深色标题、正文与辅助字；通过字重、间距和位置区分层级，不用浅色字体降低可读性。",
+      "Do 保持星级表示重要性、进度条表示时间紧迫度；分类使用独立色点。",
+      "Do 保留七列月历结构、日期选择、事件详情和可见键盘焦点。",
+      "Do 使用同一字体与等宽数字显示日期、时间和指标。",
+      "Do 为1至5星保留不同颜色的小框及星数／短标签；事件文字统一深色，持续区分市场／行业双星、温度和时间紧迫度。",
+      "Do 为云端同步、离线保留与冲突选择提供明确状态，并显示历史行情的真实日期。"
+    ],
+    "donts": [
+      "Don't 用彩色字体代替星级小框，或把分类色当作紧迫等级。",
+      "Don't 用额外的粗侧边条和多层阴影替代清楚的文字层级。",
+      "Don't 因为外观变化改写评分、事件事实、数据日期或个人记录。"
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import engine from '../.test-build/lib/index-events.js';
+import rules from '../.test-build/data/index-rules.js';
+import calendar from '../.test-build/lib/calendar.js';
+
+const { generateIndexEvents } = engine;
+const events = generateIndexEvents(2026);
+const event = id => events.find(item => item.id === id);
+assert.equal(events.length, 20);
+assert.equal(new Set(events.map(item => item.id)).size, events.length);
+assert.equal(event('index-ndx-announcement-2026-06').date, '2026-06-11');
+assert.equal(event('index-ndx-announcement-2026-06').certainty, 'inferred');
+assert.equal(event('index-ndx-close-2026-06').date, '2026-06-18', 'Juneteenth must not create a non-trading execution day');
+assert.equal(event('index-ndx-effective-2026-06').date, '2026-06-22');
+assert.equal(event('index-ndx-effective-2026-06').time, '09:30');
+assert.equal(event('index-ndx-close-2026-12').date, '2026-12-18');
+assert.equal(event('index-ndx-effective-2026-12').date, '2026-12-21');
+assert.equal(event('index-ndx-announcement-2026-12').date, '2026-12-11');
+assert.match(event('index-ndx-effective-2026-03').description, /不追溯套用/);
+assert.match(event('index-ndx-effective-2026-06').description, /125/);
+assert.match(event('index-sp-close-2026-06').description, /成分增删没有固定季度日/);
+assert.equal(events.some(item => /russell|composite/i.test(item.id)), false);
+assert.equal(events.every(item => item.ruleId.startsWith('index-')), true);
+assert.equal(events.every(item => item.source.verifiedAt === '2026-11-01'), true);
+assert.equal(events.every(item => item.certainty !== 'official'), true);
+assert.equal(events.every(item => calendar.isTradingDay(item.date)), true);
+for (const item of events) {
+  assert.ok(item.stages.before.start <= item.stages.before.end);
+  assert.ok(item.stages.before.end < item.date);
+  assert.equal(item.stages.during.start, item.date);
+  assert.ok(item.stages.after.start <= item.stages.after.end);
+  assert.match(item.description, /官方/);
+}
+assert.equal(rules.INDEX_RULES.length, 4);
+assert.match(rules.INDEX_RULES.find(item => item.id === 'index-nasdaq100').reconstitution, /2026年5月1日/);
+assert.match(rules.INDEX_RULES.find(item => item.id === 'index-sp-us').reconstitution, /没有预设/);
+assert.deepEqual(generateIndexEvents(2025), [], 'current methodology must not silently rewrite history');
+assert.deepEqual(generateIndexEvents(NaN), []);
+assert.equal(generateIndexEvents(2027).length, 20);
+console.log('Index rules and event dates: 26 scenarios plus event-stage invariants passed.');

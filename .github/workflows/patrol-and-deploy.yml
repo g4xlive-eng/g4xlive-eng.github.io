@@ -1,0 +1,85 @@
+name: ICMF US Market Patrol & Pages Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # Weekdays every 30 min during US pre-market, regular hours & post-close (12:00-23:30 UTC)
+    - cron: '5,35 12-23 * * 1-5'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: icmf-pages-patrol
+  cancel-in-progress: false
+
+jobs:
+  patrol-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 & pnpm
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Enable Corepack pnpm
+        run: corepack enable && corepack prepare pnpm@12.21.0 --activate
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/pnpm/store
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-${{ runner.os }}-
+
+      - name: Restore SQLite alert deduplication ledger
+        uses: actions/cache@v4
+        with:
+          path: /tmp/icmf-ledger
+          key: icmf-ledger-${{ github.run_id }}
+          restore-keys: |
+            icmf-ledger-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Sync US stocks, FRED macro, SEC/Congress/BIS feeds & push new 4/5-star alerts
+        env:
+          ICMF_DB_PATH: /tmp/icmf-ledger/icmf-google.sqlite
+          GOOGLE_CHAT_WEBHOOK_URL: ${{ secrets.GOOGLE_CHAT_WEBHOOK_URL }}
+          WECOM_WEBHOOK_URL: ${{ secrets.WECOM_WEBHOOK_URL }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: |
+          mkdir -p /tmp/icmf-ledger
+          HOUR_ET=$(TZ=America/New_York date +%H)
+          MIN_ET=$(TZ=America/New_York date +%M)
+          if [ "$HOUR_ET" = "08" ] && [ "$MIN_ET" -ge "25" ] && [ "$MIN_ET" -le "50" ]; then
+            node scripts/export-static-api.mjs --push-briefing
+          else
+            node scripts/export-static-api.mjs
+          fi
+
+      - name: Build static site for GitHub Pages
+        env:
+          NEXT_PUBLIC_STATIC_HOST: 'true'
+        run: pnpm build
+
+      - name: Publish ./out to gh-pages branch
+        run: |
+          cd out
+          touch .nojekyll
+          git init
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b gh-pages
+          git add -A
+          git commit -m "chore: automated ICMF live market & catalyst snapshot $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages

@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import workbench from '../.test-build/lib/workbench.js';
+import indices from '../.test-build/lib/index-events.js';
+import memberships from '../.test-build/lib/index-membership.js';
+import companies from '../.test-build/lib/corporate-events.js';
+
+const event = memberships.generateIndexMembershipEvents(2026).find(item => item.indexChange?.node === 'effective' && item.indexChange.additions.some(member => member.ticker === 'OKTA'));
+assert.ok(event, 'Official Okta membership change reaches the dated catalog');
+assert.equal(workbench.getAssetRelation(event, 'okta'), 'direct');
+assert.equal(workbench.getAssetRelation(event, 'KVUE'), 'direct');
+assert.equal(workbench.getAssetRelation(event, 'SPY'), 'broad');
+assert.equal(workbench.getAssetRelation(event, 'AMD'), 'none');
+assert.match(memberships.indexMembershipSessionLabel(event), /开盘前/);
+assert.equal(event.time, undefined, 'An opening-session statement is not a fabricated 09:30 timestamp');
+const combined = indices.generateIndexCalendarEvents(2026);
+assert.ok(combined.some(item => item.id === event.id));
+for (const rule of indices.generateIndexEvents(2026)) assert.ok(combined.some(item => item.id === rule.id), 'Existing maintenance windows remain in the combined calendar');
+assert.equal(workbench.getAssetRelation(indices.generateIndexEvents(2026)[0], 'AMD'), 'broad');
+const amd = companies.generateCorporateEvents(2026).find(item => item.symbols[0] === 'AMD');
+assert.equal(workbench.getAssetRelation(amd, 'AMD'), 'direct');
+assert.equal(workbench.getAssetRelation(amd, 'SPY'), 'none');
+console.log('Membership wiring: exact additions/deletions, broad benchmarks, unrelated exclusion, combined calendar and session precision passed.');

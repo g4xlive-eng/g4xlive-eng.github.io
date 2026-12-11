@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import layout from '../.test-build/lib/calendar-layout.js';
+import engine from '../.test-build/lib/calendar.js';
+const { visibleCalendarDays, eventsOnCalendarDay } = layout;
+const november = visibleCalendarDays('2026-11-01', '2026-11-12');
+assert.equal(november[0], '2026-11-01');
+assert.equal(november.length, 35);
+assert.equal(november.at(-1), '2026-12-05');
+assert.equal(visibleCalendarDays('2026-05-01', '2026-05-01').length, 42);
+assert.deepEqual(visibleCalendarDays('2026-11-01', '2026-11-04', true), november.slice(0, 7));
+const boundary = visibleCalendarDays('2027-01-01', '2027-01-01');
+assert.equal(boundary[0], '2026-12-27');
+assert.ok(boundary.includes('2027-01-31'));
+for (let year = 2025; year <= 2030; year++) for (let month = 1; month <= 12; month++) {
+  const prefix = `${year}-${String(month).padStart(2, '0')}`;
+  const days = visibleCalendarDays(`${prefix}-01`, `${prefix}-15`);
+  assert.equal(new Date(`${days[0]}T12:00:00Z`).getUTCDay(), 0);
+  assert.equal(new Date(`${days.at(-1)}T12:00:00Z`).getUTCDay(), 6);
+  assert.equal(days.length % 7, 0);
+  assert.equal(new Set(days).size, days.length);
+  assert.equal(days.filter(day => day.startsWith(prefix)).length, new Date(Date.UTC(year, month, 0)).getUTCDate());
+}
+const event = engine.generateCalendar(2026).find(event => event.id.includes('opex') && event.date.startsWith('2026-11'));
+assert.ok(event);
+const cancelled = { ...event, id: 'cancelled', scheduleStatus: 'cancelled' };
+assert.equal(eventsOnCalendarDay([event, cancelled], event.date, false).length, 1);
+assert.equal(eventsOnCalendarDay([event], event.stages.before.start, false).length, 0);
+assert.equal(eventsOnCalendarDay([event], event.stages.before.start, true).length, 1);
+assert.equal(eventsOnCalendarDay([event, cancelled], event.stages.after.end, true).length, 1);
+assert.equal(eventsOnCalendarDay([event], '2026-01-01', true).length, 0);
+console.log('Calendar layout: Sunday-first months, six-week sheets, year boundaries, and matching day filters passed.');

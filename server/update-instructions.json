@@ -1,0 +1,23 @@
+{
+  "revision": "ICMF-3.3-2026-12-11",
+  "purpose": "无人值守更新官方公开日程和近期事件扫描，保留来源失败及改期记录。",
+  "read": "GET /api/calendar",
+  "write": "POST /api/calendar/scheduled-refresh",
+  "verify": "再次 GET /api/calendar，并比较来源最近尝试时间、成功时间、事件键及变更记录。/api/health 应返回 storage=d1 且 durable=true。",
+  "authorization": "优先使用此私有站点已连接的原生工具 icmf_calendar_status 和 icmf_refresh_official_calendar，由Sites认证授权调用者。工具不可用时使用Sites支持的服务访问读取HTTP接口；若连接或服务授权不可用则停止并报告。不得尝试绕过Cloudflare拦截，不得保存或输出凭据，不读取个人笔记。",
+  "sources": [
+    "Federal Reserve FOMC calendar",
+    "BLS CPI / Employment Situation iCalendar",
+    "US Treasury Quarterly Refunding next release",
+    "SEC EDGAR 白名单公司异常披露、众议院与参议院听证、GovInfo 跟踪法案、Federal Register 筛选规则"
+  ],
+  "failure": "每源独立处理；403、超时或解析失败保留最近成功数据，不推算替代官方日期，不通过代理绕过访问限制。",
+  "notifications": "比较工具刷新前后的 catalysts.changes ID 以及 sources 状态。仅提示本次新增且近期的4/5星风险事件、已排期节点、改期、取消、重要状态变化，或来源首次失败、恢复、持久化失败。已归档且已结的历史补录及持续相同故障不重复提示。来源与美国东部日期随预警给出，时间已确认时同时给北京时间。",
+  "scope": "不抓取用户浏览器笔记、不执行交易、不发布新版本、不修改站点受众。",
+  "nativeTools": {
+    "read": "icmf_calendar_status",
+    "write": "icmf_refresh_official_calendar",
+    "readCatalysts": "icmf_catalyst_status",
+    "writeCatalysts": "icmf_refresh_catalysts"
+  }
+}

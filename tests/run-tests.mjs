@@ -1,0 +1,26 @@
+import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+const require=createRequire(import.meta.url);
+process.chdir(fileURLToPath(new URL('../',import.meta.url)));
+const result=spawnSync(process.execPath,[require.resolve('typescript/bin/tsc'),'src/lib/calendar.ts','src/lib/storage.ts','src/lib/workbench.ts','src/lib/official-sync.ts','src/lib/index-events.ts','src/lib/periodic-events.ts','src/lib/event-priority.ts','src/lib/calendar-layout.ts','src/lib/corporate-events.ts','src/lib/corporate-profiles.ts','--outDir','.test-build','--target','es2020','--module','commonjs','--esModuleInterop','--skipLibCheck','--strict'],{stdio:'inherit'});
+if(result.status!==0)process.exit(result.status||1);
+await import('./engine-test.mjs');
+const {default:storage}=await import('../.test-build/lib/storage.js');
+const assert=require('node:assert/strict');
+const valid={version:1,records:{},custom:[],symbols:['QQQ']};
+assert.equal(storage.isWorkspaceBackup(valid),true);
+assert.equal(storage.isWorkspaceBackup({...valid,records:{a:{note:1}}}),false);
+assert.equal(storage.isWorkspaceBackup({...valid,custom:[{id:'custom-broken'}]}),false);
+assert.equal(storage.isWorkspaceBackup({...valid,symbols:[{}]}),false);
+console.log('Backup validation: 4 checks passed.');
+
+await import('./workbench-test.mjs');
+await import('./storage-test.mjs');
+await import('./sync-test.mjs');
+await import('./index-events-test.mjs');
+await import('./periodic-events-test.mjs');
+await import('./event-priority-test.mjs');
+await import('./calendar-layout-test.mjs');
+await import('./corporate-events-test.mjs');
+await import('./index-membership-wiring-test.mjs');

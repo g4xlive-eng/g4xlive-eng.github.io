@@ -1,0 +1,29 @@
+{
+  "name": "icmf-google-workbench",
+  "version": "4.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 3017",
+    "build": "next build",
+    "build:worker": "next build && node scripts/build-worker.mjs",
+    "start": "node serve.mjs",
+    "patrol": "node scripts/patrol-cli.mjs",
+    "briefing": "node scripts/patrol-cli.mjs --briefing",
+    "typecheck": "tsc --noEmit",
+    "test": "node tests/run-tests.mjs && node --test tests/google-upgrade-test.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "0.548.0",
+    "next": "16.4.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.1.16",
+    "@types/node": "22.19.0",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "tailwindcss": "4.1.16",
+    "typescript": "5.9.3"
+  }
+}
