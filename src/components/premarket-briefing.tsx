@@ -451,23 +451,24 @@ export default function PreMarketBriefing({
             )}
           </section>
 
-          {/* 模块 3：今日及未来高星催化排期（带温度交叉核验） */}
+          {/* 模块 3：未发生 · 即将到来的高星催化排期（按临近正序） */}
           <section className="gi-section" aria-label="即将到来的高星事件与财报">
             <div className="gi-section-head">
-              <h3><CalendarDays size={21} />三、今日及近期 4/5 星重磅日程（含个股温度交叉核验）</h3>
-              <small>重点识别“过热区防利好兑现”与“冰冻区看利空不跌”</small>
+              <h3><CalendarDays size={21} />三、即将到来 · 未来 14 天待发生重磅排期（按临近日期正序）</h3>
+              <small>仅包含尚未发生的未来排期 · 重点识别“过热区防利好兑现”与“冰冻区看利空不跌”</small>
             </div>
             {briefing.upcomingHighStars.length === 0 ? (
-              <p className="muted">未来 72 小时至 14 天内暂无已确认的 4/5 星排期事件，可在周期日历核对完整月度窗口。</p>
+              <p className="muted">未来 14 天内暂无已确认的 4/5 星法定排期事件，可在事件日历核对完整月度窗口。</p>
             ) : (
               <div className="gi-cards-grid">
                 {briefing.upcomingHighStars.map(ev => (
-                  <article key={ev.id} className={`gi-event-card importance-${ev.stars}`}>
+                  <article key={ev.id} className={`gi-event-card is-upcoming importance-${ev.stars}`}>
                     <div className="gi-event-card-top">
-                      <span>美东 <strong>{ev.date}</strong> {ev.time || ''} · {ev.status || '已排期'}</span>
+                      <span><b className="catalyst-phase-pill upcoming">待发生</b> 美东 <strong>{ev.date}</strong> {ev.time || ''} · {ev.status || '已排期'}</span>
                       <ImportanceStars stars={ev.stars} compact />
                     </div>
                     <h4>{ev.title}</h4>
+                    {ev.summary && <p>{ev.summary}</p>}
                     {ev.temperatureChecks && ev.temperatureChecks.length > 0 && (
                       <>
                         <div className="gi-ticker-badges">
@@ -496,22 +497,30 @@ export default function PreMarketBriefing({
             )}
           </section>
 
-          {/* 模块 4：近 14 天 SEC 8-K / 国会听证 / 法案 / BIS 芯片规则扫描 */}
-          <section className="gi-section" aria-label="近期政策与SEC扫描增量">
+          <div className="catalyst-timeline-divider" role="separator" aria-label="待发生排期与已发生事件分界线">
+            <span className="divider-line" />
+            <span className="divider-badge">
+              美东今日基准线 {briefing.dateET} · 上方为待发生排期（由近及远正序） ／ 下方为已发生落地事件（由新到旧倒序）
+            </span>
+            <span className="divider-line" />
+          </div>
+
+          {/* 模块 4：已发生 · 近 21 天 SEC 8-K / 国会表决 / BIS 规则落地（按最新倒序） */}
+          <section className="gi-section" aria-label="近期已发生政策与SEC扫描增量">
             <div className="gi-section-head">
-              <h3><BellRing size={21} />四、近 14 天 SEC 异常披露 / 国会法案 / BIS 规则扫描增量</h3>
-              <small>每条均附原始官方回链，可追溯核验</small>
+              <h3><BellRing size={21} />四、已发生 · 近 21 天 SEC 重大披露 / 国会表决 / 监管落地（按最新时间倒序）</h3>
+              <small>仅包含已落地事实 · 每条均附原始官方回链</small>
             </div>
             <div className="gi-cards-grid">
               {briefing.recentCatalysts.map(cat => (
-                <article key={cat.id} className={`gi-event-card importance-${cat.stars}`}>
+                <article key={cat.id} className={`gi-event-card is-occurred importance-${cat.stars}`}>
                   <div className="gi-event-card-top">
-                    <span>{cat.date} {cat.time ? `${cat.time} ET` : ''} · <strong>{cat.status}</strong></span>
+                    <span><b className="catalyst-phase-pill occurred">已发生</b> {cat.date} {cat.time ? `${cat.time} ET` : ''} · <strong>{cat.status}</strong></span>
                     <ImportanceStars stars={cat.stars} compact />
                   </div>
                   <h4>{cat.title}</h4>
                   <p>{cat.summary}</p>
-                  {cat.watch && <p><strong>继续观察：</strong>{cat.watch}</p>}
+                  {cat.watch && <p className="muted"><strong>跟踪要点：</strong>{cat.watch}</p>}
                   <div className="gi-ticker-badges">
                     {(cat.temperatureChecks?.length
                       ? cat.temperatureChecks.map(t => ({ ticker: t.ticker, label: `${t.ticker} (${t.temperature ?? '—'}分·${t.stage})` }))

@@ -27,10 +27,31 @@ function SourceLink({ name, url }: { name: string; url: string }) {
   return href ? <a href={href} target="_blank" rel="noreferrer">{name}<ExternalLink size={14} aria-hidden="true" /></a> : <span>{name}</span>;
 }
 
-function CatalystItem({ event, alert, onOpen }: { event: CatalystEvent; alert: boolean; onOpen: () => void }) {
+function dayDiffLabel(dateStr: string, todayStr: string, isUpcoming: boolean): string {
+  const t0 = Date.parse(`${todayStr}T12:00:00Z`);
+  const t1 = Date.parse(`${dateStr}T12:00:00Z`);
+  if (!Number.isFinite(t0) || !Number.isFinite(t1)) return '';
+  const diff = Math.round((t1 - t0) / 86_400_000);
+  if (diff === 0) return isUpcoming ? '今日待发' : '今日刚出';
+  if (diff > 0) return diff === 1 ? '明天' : `${diff}天后`;
+  const past = Math.abs(diff);
+  return past === 1 ? '昨天' : `${past}天前`;
+}
+
+function CatalystItem({ event, alert, today, isUpcoming, onOpen }: {
+  event: CatalystEvent;
+  alert: boolean;
+  today: string;
+  isUpcoming: boolean;
+  onOpen: () => void;
+}) {
   const beijing = catalystBeijingTime(event);
-  return <article className={`catalyst-item importance-${event.stars}`}>
+  const offsetTag = dayDiffLabel(event.date, today, isUpcoming);
+  return <article className={`catalyst-item importance-${event.stars} ${isUpcoming ? 'is-upcoming' : 'is-occurred'} kind-${event.kind}`}>
     <div className="catalyst-item-meta">
+      <span className={`catalyst-phase-pill ${isUpcoming ? 'upcoming' : 'occurred'}`}>
+        {isUpcoming ? '待发生' : '已发生'}{offsetTag ? ` · ${offsetTag}` : ''}
+      </span>
       <span className="catalyst-item-type">{CATALYST_KIND_LABELS[event.kind]}</span>
       <time dateTime={event.date}>{event.date}{beijing ? ` ${event.time}` : ''} 美东</time>
       {beijing && <span className="catalyst-item-beijing">{beijing} 北京</span>}
@@ -41,13 +62,15 @@ function CatalystItem({ event, alert, onOpen }: { event: CatalystEvent; alert: b
       <span className={`catalyst-status${alert ? ' is-alert' : ''}`}>{event.status}</span>
     </div>
     <p>{event.summary}</p>
-    <p className="catalyst-observe"><strong>继续观察</strong> {event.watch}</p>
+    <p className="catalyst-observe"><strong>跟踪要点</strong> {event.watch}</p>
     <footer className="catalyst-item-footer">
       <div className="catalyst-item-sources" aria-label="来源">
         {event.sources.map(source => <SourceLink key={source.url} {...source} />)}
       </div>
-      <span className="catalyst-tickers">{event.tickers.join(' · ')}</span>
-      <button type="button" className="catalyst-calendar-link" onClick={onOpen} aria-label={`在日历查看${event.title}`}><CalendarDays size={17} aria-hidden="true" />在日历查看</button>
+      <div className="catalyst-ticker-chips">
+        {event.tickers.map(tk => <span key={tk} className="catalyst-ticker-chip">{tk}</span>)}
+      </div>
+      <button type="button" className="catalyst-calendar-link" onClick={onOpen} aria-label={`在日历查看${event.title}`}><CalendarDays size={15} aria-hidden="true" />在日历定位</button>
     </footer>
   </article>;
 }
@@ -89,21 +112,29 @@ export default function CatalystPanel({ scan, today, onOpenEvent, initialKind, i
     if (preset.nextActivity !== undefined) setActivity(preset.nextActivity);
   };
 
-  const visible = events.filter(event => {
+  const matched = events.filter(event => {
     if (kind !== 'all' && event.kind !== kind) return false;
     if (event.stars < Number(minimum)) return false;
     if (activity === 'alerts' && !isCatalystAlert(event, today)) return false;
     if (activity === 'scheduled' && (event.state !== 'scheduled' || event.date < today || event.date > next14)) return false;
     if (activity === 'recent' && (event.date < prior21 || event.date > next14)) return false;
     return !query || [event.title, event.status, event.summary, ...event.tickers, event.thread].join(' ').toLowerCase().includes(query);
-  }).sort((left, right) => {
-    const rank = (event: CatalystEvent) => event.state === 'scheduled' && event.date >= today ? 0 : isCatalystAlert(event, today) ? 1 : 2;
-    const leftRank = rank(left);
-    return leftRank - rank(right) || (leftRank === 0
-      ? left.date.localeCompare(right.date) || (left.time || '').localeCompare(right.time || '') || right.stars - left.stars
-      : right.date.localeCompare(left.date) || right.stars - left.stars);
   });
 
+  const isFutureScheduled = (ev: CatalystEvent) =>
+    ev.date > today || (ev.date === today && ev.state === 'scheduled');
+
+  // Zone 1: Upcoming / Not-yet-occurred events -> strictly sorted nearest date/time first (ascending)
+  const upcomingEvents = matched
+    .filter(isFutureScheduled)
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || '') || b.stars - a.stars);
+
+  // Zone 2: Occurred / Already-published events -> strictly sorted newest date/time first (descending)
+  const occurredEvents = matched
+    .filter(ev => !isFutureScheduled(ev))
+    .sort((a, b) => b.date.localeCompare(a.date) || (b.time || '').localeCompare(a.time || '') || b.stars - a.stars);
+
+  const totalVisible = upcomingEvents.length + occurredEvents.length;
   const latestChanges = changes.slice(0, 8);
   const eventById = new Map(events.map(event => [event.id, event]));
 
@@ -123,9 +154,9 @@ export default function CatalystPanel({ scan, today, onOpenEvent, initialKind, i
     <div className="catalyst-activity" aria-label="扫描概况" aria-live="polite">
       <span><strong>{alertCount}</strong> 项重点预警</span>
       <span><strong>{insiderCount}</strong> 笔高管公开市场增持 (Code P)</span>
-      <span>美东日期 <strong>{today}</strong></span>
+      <span>美东基准日 <strong>{today}</strong></span>
       <span>{fallback ? '存档核验' : '最近扫描'} <strong>{updateTime(snapshot.updatedAt)}</strong></span>
-      <span>{sources.length ? `${sources.length - sourceErrors - sourceUnchecked}/${sources.length} 官方源可用` : '来源状态待更新'}</span>
+      <span>{sources.length ? `${sources.length - sourceErrors - sourceUnchecked}/${sources.length} 官方源在线` : '来源状态待更新'}</span>
     </div>
     <div className="catalyst-quick-pills" role="group" aria-label="快捷主题筛选">
       <button
@@ -192,11 +223,50 @@ export default function CatalystPanel({ scan, today, onOpenEvent, initialKind, i
             <option value="1">全部星级</option><option value="4">4 星以上</option><option value="5">仅 5 星</option>
           </select>
         </div>
-        <p className="catalyst-count">{visible.length} 项已收录事件</p>
-        {!visible.length && !loading && <p className="catalyst-feedback">此范围暂无符合条件的已收录事件，可点击上方「全部收录记录」或重置筛选。</p>}
-        <div className="catalyst-events">
-          {visible.map(event => <CatalystItem key={event.id} event={event} alert={isCatalystAlert(event, today)} onOpen={() => onOpenEvent(event)} />)}
-        </div>
+        <p className="catalyst-count">
+          共 <strong>{totalVisible}</strong> 项事件（待发生排期 <strong>{upcomingEvents.length}</strong> 项 · 已发生披露 <strong>{occurredEvents.length}</strong> 项）
+        </p>
+        {!totalVisible && !loading && <p className="catalyst-feedback">此范围暂无符合条件的已收录事件，可点击上方「全部收录记录」或重置筛选。</p>}
+
+        {upcomingEvents.length > 0 && (
+          <div className="catalyst-zone upcoming-zone">
+            <div className="catalyst-zone-header">
+              <span className="catalyst-zone-dot upcoming" />
+              <strong>即将到来 · 待发生重点排期（{upcomingEvents.length} 项）</strong>
+              <small>按距离美东今日 {today} 由近及远正序排列</small>
+            </div>
+            <div className="catalyst-events">
+              {upcomingEvents.map(event => (
+                <CatalystItem key={event.id} event={event} alert={isCatalystAlert(event, today)} today={today} isUpcoming={true} onOpen={() => onOpenEvent(event)} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {upcomingEvents.length > 0 && occurredEvents.length > 0 && (
+          <div className="catalyst-timeline-divider" role="separator" aria-label="待发生事件与已发生事件分界线">
+            <span className="divider-line" />
+            <span className="divider-badge">
+              美东今日基准线 {today} · 上方为待发生排期（正序） ／ 下方为已发生披露（按最新时间倒序）
+            </span>
+            <span className="divider-line" />
+          </div>
+        )}
+
+        {occurredEvents.length > 0 && (
+          <div className="catalyst-zone occurred-zone">
+            <div className="catalyst-zone-header">
+              <span className="catalyst-zone-dot occurred" />
+              <strong>已发生 · 近期落地披露与监管进展（{occurredEvents.length} 项）</strong>
+              <small>严格按发生日期与时间由新到旧倒序排列</small>
+            </div>
+            <div className="catalyst-events">
+              {occurredEvents.map(event => (
+                <CatalystItem key={event.id} event={event} alert={isCatalystAlert(event, today)} today={today} isUpcoming={false} onOpen={() => onOpenEvent(event)} />
+              ))}
+            </div>
+          </div>
+        )}
       </section>
       <aside className="catalyst-aside" aria-label="变化与扫描来源">
         <section>

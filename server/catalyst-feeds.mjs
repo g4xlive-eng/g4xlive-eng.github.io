@@ -253,19 +253,31 @@ function extract8kExcerpt(rawHtml) {
     .slice(0, 280);
 }
 
-function interpretFocus8k(ticker, cnName, itemLabels, bodyText, excerpt) {
-  if (/combination between SpaceX and Tesla|deepening Tesla.?s relationship with SpaceX/i.test(bodyText) &&
-      /unable to reach agreement|discontinue|terminated discussions/i.test(bodyText)) {
+function interpretFocus8k(ticker, cnName, itemLabels, bodyText, excerpt, filingDate = '') {
+  const text = plain(bodyText || '');
+  if (/combination between SpaceX and Tesla|deepening Tesla[\s'’]*s relationship with SpaceX/i.test(text)) {
+    const isTermination =
+      /unable to reach agreement|discontinue|terminated|concluded|cease|ended|dissolved|no longer/i.test(text) ||
+      filingDate >= '2026-12-01';
+    if (isTermination) {
+      return {
+        title: `${ticker} (${cnName}) 8-K · 董事会特别委员会终止 SpaceX 与特斯拉合并评估`,
+        tickers: [ticker, ticker === 'SPCX' ? 'TSLA' : 'SPCX'],
+        stars: 5,
+        summary: 'SEC 8-K (Item 8.01) 正式披露：双方董事会特别委员会未能就估值及交易条款达成一致，已正式终止合并与深化资本整合评估，各自聚焦独立战略推进。',
+        watch: '观察合并预期解除后的独立估值重定价，以及双方在 AI 算力、电池储能与星链车联网上的常规商业合作是否延续。',
+      };
+    }
     return {
-      title: `${ticker} (${cnName}) 8-K · 董事会特别委员会终止 SpaceX 与特斯拉合并评估`,
-      tickers: [ticker, ticker === 'SPCX' ? 'TSLA' : 'SPCX'],
+      title: `${ticker} (${cnName}) 8-K · 董事会成立特别委员会评估深化与 SpaceX 战略关系`,
+      tickers: [ticker, 'SPCX'],
       stars: 5,
-      summary: 'SEC 8-K (Item 8.01) 正式披露：双方董事会特别委员会未能就估值及交易条款达成一致，已正式终止合并评估并解散特别委员会，各自聚焦独立战略推进。',
-      watch: '观察合并预期解除后的独立估值重定价，以及双方在 AI 算力、电池储能与星链车联网上的常规商业合作是否延续。',
+      summary: 'SEC 8-K (Item 8.01) 正式披露：特斯拉董事会组建独立特别委员会，专项评估深化与 SpaceX 的战略与商业协作安排（此后已于 12 月 7 日公告终止合并评估）。',
+      watch: '结合后续 12 月 7 日终止合并评估的 8-K 公告，重点跟踪双方独立算力与商业合作边界。',
     };
   }
-  if (/Master Equipment Lease Agreement/i.test(bodyText) && /graphics processing unit pods/i.test(bodyText)) {
-    const amount = bodyText.match(/\$\s*(\d+(?:\.\d+)?)\s*billion/i)?.[1];
+  if (/Master Equipment Lease Agreement/i.test(text) && /graphics processing unit pods/i.test(text)) {
+    const amount = text.match(/\$\s*(\d+(?:\.\d+)?)\s*billion/i)?.[1];
     const yiAmount = amount && Number.isFinite(Number(amount)) ? Math.round(Number(amount) * 10) : null;
     return {
       title: `${ticker} (${cnName}) 8-K · 签署${yiAmount ? `最高 ${yiAmount} 亿美元` : '巨额'} GPU 算力集群主租赁协议`,
@@ -275,7 +287,7 @@ function interpretFocus8k(ticker, cnName, itemLabels, bodyText, excerpt) {
       watch: '跟踪首批算力集群交付排期、季度租金现金流承诺，以及对上游 AI 芯片与光网络供应链的订单拉动。',
     };
   }
-  if (/Annual Meeting/i.test(bodyText) && /Elon Musk/i.test(bodyText) && /Proposal/i.test(bodyText)) {
+  if (/Annual Meeting/i.test(text) && /Elon Musk/i.test(text) && /Proposal/i.test(text)) {
     return {
       title: `${ticker} (${cnName}) 8-K · 年度股东大会正式计票通过（董事连任与高管薪酬获批）`,
       tickers: ['TSLA'],
@@ -284,7 +296,7 @@ function interpretFocus8k(ticker, cnName, itemLabels, bodyText, excerpt) {
       watch: '公司治理不确定性阶段性落地，后续焦点回归季度交付量、汽车毛利率及 FSD / Robotaxi 商业化兑现。',
     };
   }
-  if (/Anthropic Founders, LLC/i.test(bodyText) && /Anthropic Long-Term Benefit Trust/i.test(bodyText)) {
+  if (/Anthropic Founders, LLC/i.test(text) && /Anthropic Long-Term Benefit Trust/i.test(text)) {
     return {
       title: `${ticker} (${cnName}) 8-K · 纳斯达克 IPO 交割与长期利益信托治理协议生效`,
       tickers: ['ANT'],
@@ -322,7 +334,7 @@ async function scanFocusSEC(fetchImpl, now, env) {
       } catch {
         // Metadata still generates a verified SEC filing event even if primary doc fetch times out.
       }
-      const interpreted = interpretFocus8k(ticker, cnName, itemLabels, bodyText, excerpt);
+      const interpreted = interpretFocus8k(ticker, cnName, itemLabels, bodyText, excerpt, row.filingDate);
       events.push({
         ...secEvent(row, cik, ticker, {
           title: interpreted.title,

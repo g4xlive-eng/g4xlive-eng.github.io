@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState, useRef } from 'react';
-import { Activity, ArrowDownToLine, ArrowRight, Bell, BellRing, Bookmark, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Clock3, Database, ExternalLink, FileText, Filter, Focus, Layers3, List, Menu, Newspaper, Plus, Search, Send, Settings2, ShieldCheck, Star, Thermometer, Trash2, Upload, X } from 'lucide-react';
+import { Activity, ArrowDownToLine, ArrowRight, Bell, BellRing, Bookmark, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Clock3, Database, ExternalLink, FileText, Focus, Layers3, Menu, Newspaper, Plus, Search, Send, Settings2, ShieldCheck, SlidersHorizontal, Star, Thermometer, Trash2, Upload, X } from 'lucide-react';
 import { generateCalendar, getEventPhase, getMarketSession, formatEventTime, addTradingDays, inspectEventTime, tradingDayDistance } from '@/lib/calendar';
 import type { CalendarEvent } from '@/types';
 import { isWorkspaceBackup } from '@/lib/storage';
@@ -11,8 +11,7 @@ import { useOfficialSync, mergeOfficialEvents, sourceCoverageMessage } from '@/l
 import ReminderCenter from './reminder-center';
 import MonthCalendar from './month-calendar';
 import DisplayControls from './display-controls';
-import { eventsOnCalendarDay, compactEventTitle } from '@/lib/calendar-layout';
-import { groupCalendarCells } from '@/lib/calendar-cell-groups';
+import { eventsOnCalendarDay } from '@/lib/calendar-layout';
 import IndexRulesPanel from './index-rules-panel';
 import { generateIndexCalendarEvents as generateIndexEvents } from '@/lib/index-events';
 import { indexMembershipSessionLabel } from '@/lib/index-membership';
@@ -32,7 +31,6 @@ import AlertPushCenter from './alert-push-center';
 import FocusSpotlightStrip from './focus-spotlight-strip';
 import { countCatalystAlerts, isCatalystAlert, toCatalystCalendarEvent, useCatalystScanner } from '@/lib/catalyst-scanner';
 import {getResearchImportance,IMPORTANCE_LEVELS} from '@/lib/importance-level';
-import ImportanceStars from './importance-stars';
 import { ClockPanel, ForensicsPanel, SourcesPanel, RiskPanel } from './research-panels';
 
 const cats = { derivatives: {label:'衍生品交割', color:'violet'}, institutional:{label:'机构资金周期',color:'green'}, macro:{label:'宏观与财政',color:'blue'}, corporate:{label:'关键公司事件',color:'amber'}, custom:{label:'我的事件',color:'pink'} };
@@ -70,7 +68,7 @@ export default function CalendarApp() {
  const [selectedId,setSelectedId]=useState(''); const [stage,setStage]=useState<'before'|'during'|'after'>('before'); const [modal,setModal]=useState(false);const [editing,setEditing]=useState<CalendarEvent|undefined>(); const [toast,setToast]=useState('');
  const [assetFilter,setAssetFilter]=useState('all');const [unreadReminderCount,setUnreadReminderCount]=useState<number|null>(null);const [rangeAnchor,setRangeAnchor]=useState('2026-11-01');const [horizon,setHorizon]=useState(30);const [exportMode,setExportMode]=useState<'anchors'|'stages'|'all'>('all');const [exportAlarm,setExportAlarm]=useState(false);
  const [drawerOpen,setDrawerOpen]=useState(false);const [mobileMenu,setMobileMenu]=useState(false);const focusReturn=useRef<HTMLElement|null>(null);
- const [compactLayout,setCompactLayout]=useState(true);const [dayAgendaOpen,setDayAgendaOpen]=useState(false);const [focusExpanded,setFocusExpanded]=useState(true);
+ const [compactLayout,setCompactLayout]=useState(true);const [dayAgendaOpen,setDayAgendaOpen]=useState(false);
  useEffect(()=>{const media=window.matchMedia('(max-width:1100px)');const update=()=>setCompactLayout(media.matches);update();media.addEventListener('change',update);return()=>media.removeEventListener('change',update);},[]);
  const [symbolInput,setSymbolInput]=useState(''); const importRef=useRef<HTMLInputElement>(null);
  const year=parse(month).getFullYear();
@@ -84,8 +82,8 @@ export default function CalendarApp() {
  const rangeStart=view==='upcoming'?rangeAnchor:view==='week'?activeWeekStart:month;
  const rangeEnd=view==='upcoming'?shift(rangeAnchor,horizon-1):view==='week'?shift(activeWeekStart,6):iso(new Date(year,parse(month).getMonth()+1,0));
  const monthEvents=filtered.filter(e=>intersectsEvent(e,rangeStart,rangeEnd));
- const displayEvents=[...monthEvents].sort((a,b)=>{if(sort==='date')return a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'');const pa=getEventPriority(a,today),pb=getEventPriority(b,today);const oldA=a.date<today||a.scheduleStatus==='cancelled',oldB=b.date<today||b.scheduleStatus==='cancelled';return Number(oldA)-Number(oldB)||getResearchImportance(b,today).stars-getResearchImportance(a,today).stars||pb.urgency-pa.urgency||a.date.localeCompare(b.date);});
- const active=filtered.filter(e=>getEventPhase(e,date)!=='inactive');
+ const agendaUpcoming=useMemo(()=>monthEvents.filter(e=>e.date>=today&&e.scheduleStatus!=='cancelled').sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'')||getResearchImportance(b,today).stars-getResearchImportance(a,today).stars),[monthEvents,today]);
+ const agendaPast=useMemo(()=>monthEvents.filter(e=>e.date<today||e.scheduleStatus==='cancelled').sort((a,b)=>b.date.localeCompare(a.date)||(b.time||'').localeCompare(a.time||'')||getResearchImportance(b,today).stars-getResearchImportance(a,today).stars),[monthEvents,today]);
  const reviewedIds=Object.keys(store.records).filter(id=>store.records[id].status!=='observing');
  const catalystById = useMemo(() => new Map(catalystScan.snapshot.events.map(event => [event.id, event])), [catalystScan.snapshot.events]);
  const reminderEvents=events.filter(e=>{
@@ -96,7 +94,6 @@ export default function CalendarApp() {
  });
  const reminderCount=unreadReminderCount??deriveReminders(reminderEvents,today,{reviewedIds}).length;
  const selected=events.find(e=>e.id===selectedId)||filtered.find(e=>e.date===date&&e.scheduleStatus!=='cancelled')||monthEvents.find(e=>e.date>=date&&e.scheduleStatus!=='cancelled')||monthEvents.find(e=>e.scheduleStatus!=='cancelled');
- const focusEvents=useMemo(()=>{const candidates=groupCalendarCells(filtered.filter(e=>e.date.slice(0,7)===month.slice(0,7)&&e.scheduleStatus!=='cancelled'));const picks:CalendarEvent[]=[];const level=(e:CalendarEvent)=>e.corporate?Math.max(e.corporate.marketStars,e.corporate.sectorStars):getEventPriority(e,today).stars;for(const kind of ['corporate','macro','institutional','corporate']){const next=candidates.filter(row=>row.event.category===kind&&!picks.some(p=>p.id===row.event.id)).sort((a,b)=>level(b.event)-level(a.event)||a.event.date.localeCompare(b.event.date)).find(row=>!picks.some(p=>p.date===row.event.date&&p.symbols[0]===row.event.symbols[0]));if(next)picks.push(next.event);}return picks.sort((a,b)=>a.date.localeCompare(b.date));},[filtered,month,today]);
  useEffect(()=>{if(selected){const p=getEventPhase(selected,date);setStage(p==='inactive'?'before':p);}},[selected?.id,date]);
  const record=selected?(store.records[selected.id]||emptyRecord):emptyRecord;
  const setRecord=(patch:Partial<RecordData>)=>{if(selected)setStore(s=>({...s,records:{...s.records,[selected.id]:{...(s.records[selected.id]||emptyRecord),...patch}}}));};
@@ -119,24 +116,124 @@ export default function CalendarApp() {
    <nav aria-label="研究工作台">{navGroups.map(group=><section className="sidebar-nav-group" key={group.name}><h2>{group.name}</h2>{navItems.filter(item=>group.ids.includes(item.id)).map(item=><button key={item.id} className={`nav-item ${nav===item.id?'active':''}`} aria-current={nav===item.id?'page':undefined} onClick={()=>{setNav(item.id);setMobileMenu(false);setDrawerOpen(false);window.scrollTo({top:0});}}><item.icon size={18}/>{item.name}{item.id==='reminders'&&reminderCount>0&&<span className="nav-count">{reminderCount}</span>}{item.id==='review'&&Object.values(store.records).filter(r=>r.starred).length>0&&<span className="nav-count">{Object.values(store.records).filter(r=>r.starred).length}</span>}</button>)}</section>)}</nav>
    <button className="local-workbench-link" onClick={()=>navigate('temperature')}><Activity size={18}/><span>云端温度研究<small>同一站点 · 查看数据截至日</small></span><ArrowRight size={16}/></button>
    <div className="watch-area"><div className="side-caption">观察资产 <button aria-label="添加观察资产" onClick={()=>document.getElementById('symbol-input')?.focus()}><Plus size={14}/></button></div><div className="symbol-list">{store.symbols.map(s=><span key={s}><button className={assetFilter===s?'asset-selected':''} aria-label={`筛选资产${s}`} onClick={()=>{setAssetFilter(s);setNav('calendar');}}>{s}</button><button aria-label={`移除${s}`} onClick={()=>setStore(x=>({...x,symbols:x.symbols.filter(v=>v!==s)}))}><X size={11}/></button></span>)}</div><form onSubmit={e=>{e.preventDefault();const symbol=symbolInput.trim().toUpperCase();if(/^[A-Z0-9.^=-]{1,12}$/.test(symbol)&&!store.symbols.includes(symbol)){setStore(s=>({...s,symbols:[...s.symbols,symbol]}));setSymbolInput('');}else setToast('请输入未添加的有效资产代码');}}><input id="symbol-input" aria-label="观察资产代码" placeholder="添加代码，回车确认" value={symbolInput} onChange={e=>setSymbolInput(e.target.value)}/></form><small>用于研究记录，不代表持仓</small></div>
-   <div className="sidebar-bottom"><div className="connection"><span/>日程持续核验 <em>3.2</em></div><button onClick={()=>setNav('sources')}><CircleHelp size={16}/> 数据说明与使用边界 <ArrowRight size={14}/></button><div className="user-chip"><div>研</div><span>个人研究空间<small>私有云端与浏览器副本</small></span><ShieldCheck size={16}/></div></div>
+   <div className="sidebar-bottom"><div className="connection"><span/>日程持续核验 <em>4.2</em></div><button onClick={()=>setNav('sources')}><CircleHelp size={16}/> 数据说明与使用边界 <ArrowRight size={14}/></button><div className="user-chip"><div>研</div><span>个人研究空间<small>私有云端与浏览器副本</small></span><ShieldCheck size={16}/></div></div>
   </aside>
   <div className="main-shell">
-   <header className="topbar b-masthead"><button className="mobile-nav-toggle" aria-label="打开导航菜单" aria-expanded={mobileMenu} onClick={()=>setMobileMenu(true)}><Menu size={21}/></button><a className="b-header-brand" href="#" onClick={e=>{e.preventDefault();navigate('calendar');}}><Activity size={27}/><strong>ICMF</strong><span>美股事件投研台</span></a><nav className="b-primary-nav" aria-label="主要功能"><button className={!['review','catalysts','companies','temperature','briefing','push'].includes(nav)?'selected':''} onClick={()=>navigate('calendar')}><CalendarDays size={20}/>事件日历</button><button className={nav==='briefing'?'selected':''} aria-current={nav==='briefing'?'page':undefined} onClick={()=>navigate('briefing')}><Newspaper size={20}/>盘前简报</button><button className={nav==='catalysts'?'selected':''} aria-current={nav==='catalysts'?'page':undefined} onClick={()=>navigate('catalysts')}><BellRing size={20}/>事件预警{catalystAlerts>0&&<span className="b-catalyst-count" aria-label={`${catalystAlerts} 条重点预警`}>{catalystAlerts}</span>}</button><button className={nav==='companies'?'selected':''} aria-current={nav==='companies'?'page':undefined} onClick={()=>navigate('companies')}><Focus size={19}/>重点公司</button><button className={nav==='temperature'?'selected':''} onClick={()=>navigate('temperature')}><Thermometer size={20}/>温度研究</button><button className={nav==='review'?'selected':''} onClick={()=>navigate('review')}><FileText size={20}/>观察复盘</button></nav><div className="topbar-right"><DisplayControls/><span className="data-mode">分源实时核验 · 仅高管增持</span><button className="timezone" onClick={()=>setTimezone(t=>t==='America/New_York'?'Asia/Shanghai':'America/New_York')}><Clock3 size={16}/>{timezone==='America/New_York'?'美东时间 ET':'北京时间 CST'}<ChevronDown size={13}/></button><button className="b-tools-toggle" aria-expanded={mobileMenu} onClick={()=>setMobileMenu(!mobileMenu)}><Menu size={18}/>研究工具{reminderCount>0&&<span>{reminderCount}</span>}</button></div></header>
+   <header className="topbar b-masthead"><button className="mobile-nav-toggle" aria-label="打开导航菜单" aria-expanded={mobileMenu} onClick={()=>setMobileMenu(true)}><Menu size={20}/></button><a className="b-header-brand" href="#" onClick={e=>{e.preventDefault();navigate('calendar');}}><Activity size={24}/><strong>ICMF</strong><span>美股事件投研台</span></a><nav className="b-primary-nav" aria-label="主要功能"><button className={!['review','catalysts','companies','temperature','briefing','push'].includes(nav)?'selected':''} onClick={()=>navigate('calendar')}><CalendarDays size={18}/>事件日历</button><button className={nav==='briefing'?'selected':''} aria-current={nav==='briefing'?'page':undefined} onClick={()=>navigate('briefing')}><Newspaper size={18}/>盘前简报</button><button className={nav==='catalysts'?'selected':''} aria-current={nav==='catalysts'?'page':undefined} onClick={()=>navigate('catalysts')}><BellRing size={18}/>事件预警{catalystAlerts>0&&<span className="b-catalyst-count" aria-label={`${catalystAlerts} 条重点预警`}>{catalystAlerts}</span>}</button><button className={nav==='companies'?'selected':''} aria-current={nav==='companies'?'page':undefined} onClick={()=>navigate('companies')}><Focus size={18}/>重点公司</button><button className={nav==='temperature'?'selected':''} onClick={()=>navigate('temperature')}><Thermometer size={18}/>温度研究</button><button className={nav==='review'?'selected':''} onClick={()=>navigate('review')}><FileText size={18}/>观察复盘</button></nav><div className="topbar-right"><DisplayControls/><span className="data-mode">实时核验 · 仅高管增持</span><button className="timezone" onClick={()=>setTimezone(t=>t==='America/New_York'?'Asia/Shanghai':'America/New_York')}><Clock3 size={15}/>{timezone==='America/New_York'?'美东 ET':'北京 CST'}<ChevronDown size={13}/></button><button className="b-tools-toggle" aria-expanded={mobileMenu} onClick={()=>setMobileMenu(!mobileMenu)}><Menu size={16}/>工具{reminderCount>0&&<span>{reminderCount}</span>}</button></div></header>
    <main>
-    <CloudWorkspaceStatus workspace={workspace}/>
+    {(workspace.cloud.status==='conflict'||workspace.conflicts.length>0)&&<CloudWorkspaceStatus workspace={workspace}/>}
     {!['calendar','briefing','catalysts','companies','temperature','review','push'].includes(nav)&&(<div className="page-heading"><div><h1>{navItems.find(x=>x.id===nav)?.name}</h1><p>{nav==='calendar'?'先看关键事件，再看时间紧迫度，最后核对观察证据。':'把观察留在证据上，把判断放回时间中。'}</p></div><div className="heading-actions"><button className="button secondary" onClick={exportICS}><ArrowDownToLine size={15}/>导出日历</button><button className="button primary" onClick={()=>{setEditing(undefined);setModal(true);}}><Plus size={16}/>新建事件</button></div></div>)}
     {workspace.writeBlocked&&<div className="notice danger">记录保护已启用，自动写入已暂停。<button className="text-button" onClick={()=>setNav('review')}>打开备份与恢复</button></div>}{workspace.conflicts.length>0&&<div className="notice">检测到多标签记录冲突，双方版本已保留。<button className="text-button" onClick={()=>setNav('review')}>处理冲突</button></div>}
     {nav==='calendar'&&<>
-    <div className="b-calendar-status"><button onClick={()=>setNav('sources')} title={sourceCoverageMessage(sync.snapshot,rangeStart,rangeEnd)}><Database size={14}/><span>{sync.loading?'正在读取官方日程状态':`官方日程 ${sync.snapshot?.sources.filter(s=>s.status==='ok').length||0}/${sync.snapshot?.sources.length||3} 源可用`}</span><i>·</i><span>常规盘温度与 SEC 8/8 源</span><i>·</i><span>来源与覆盖范围</span><ChevronRight size={13}/></button></div><div className="calendar-hero"><div className="calendar-month-title"><h2>{year}<span>年</span>{parse(month).getMonth()+1}<span>月</span></h2><span className="month-count">{monthEvents.filter(e=>e.date>=rangeStart&&e.date<=rangeEnd&&e.scheduleStatus!=='cancelled').length} 个事件 · 美东日期</span></div><label className="b-header-search"><Search size={18}/><input aria-label="快捷搜索事件" placeholder="搜索事件 / 代码 (ANT · SPCX · TSLA)" value={search} onChange={e=>setSearch(e.target.value)}/></label><div className="calendar-hero-actions"><button className="month-arrow" aria-label="上一周期" onClick={()=>move(-1)}><ChevronLeft size={23}/></button><button className="calendar-today" onClick={jumpToday}>今天</button><button className="month-arrow" aria-label="下一周期" onClick={()=>move(1)}><ChevronRight size={23}/></button><label className="calendar-month-jump"><span>跳转月份</span><input type="month" aria-label="跳转月份" min="2025-01" max="2030-12" value={month.slice(0,7)} onChange={e=>{if(e.target.value){setMonth(e.target.value+'-01');setDate(e.target.value+'-01');setRangeAnchor(e.target.value+'-01');setSelectedId('');}}}/></label><select className="b-view-select" aria-label="日历视图" value={view} onChange={e=>setView(e.target.value)}><option value="month">月历</option><option value="week">周历</option><option value="agenda">日程列表</option><option value="upcoming">观察窗口</option></select><button className="b-export-button" onClick={exportICS}><ArrowDownToLine size={17}/>导出</button><button className="calendar-add" aria-label="新建事件" onClick={()=>{setEditing(undefined);setModal(true);}}><Plus size={24}/><span>新建事件</span></button></div></div>
     <FocusSpotlightStrip catalystEvents={catalystScan.snapshot.events} activeSearch={search} onFilterCalendarTicker={ticker=>{setCategory('all');setImportanceFilter('all');setHighOnly(false);setStarOnly(false);setAssetFilter('all');setSearch(ticker);}} onOpenTemperature={ticker=>navigate('temperature',{ticker})} onOpenCatalystFilter={({kind,keyword})=>navigate('catalysts',{...(kind&&kind!=='all'?{kind}:{}),...(keyword?{q:keyword}:{})})} onOpenEvent={ev=>openEvent(toCatalystCalendarEvent(ev),ev.date)}/>
-    <details className="b-focus-strip" open={focusExpanded} onToggle={e=>setFocusExpanded(e.currentTarget.open)}><summary><strong>本月重点</strong><small>研究分档 · 日期排列</small><ChevronDown size={16}/></summary><div className="b-focus-events">{focusEvents.length?focusEvents.map(e=><button className={`importance-level importance-${getResearchImportance(e,today).stars}`} key={e.id} onClick={()=>openEvent(e,e.date)}><time>{e.date.slice(5).replace('-','/')}</time><span><strong>{compactEventTitle(e.corporate?e.title.split(' · ')[0]:e.title)}</strong><small>{cats[e.category].label} · {displayEventTime(e,timezone)}</small></span><b>{e.corporate?<><span className={`importance-inline-score importance-${e.corporate.marketStars}`}>市★{e.corporate.marketStars}</span>{'　'}<span className={`importance-inline-score importance-${e.corporate.sectorStars}`}>行★{e.corporate.sectorStars}</span></>:<ImportanceStars stars={getResearchImportance(e,today).stars} compact/>}</b></button>):<p>当前筛选未收录可展示的重点节点。</p>}</div></details>
-    <div className="b-workspace-columns"><div className="b-calendar-column"><div className="calendar-viewbar"><div className="b-category-filters" aria-label="事件分类">{[{id:'all',label:'全部事件'},{id:'corporate',label:'公司与增持'},{id:'macro',label:'宏观与监管'},{id:'institutional',label:'机构周期'},{id:'derivatives',label:'交割'}].map(c=><button key={c.id} className={category===c.id?'selected':''} aria-pressed={category===c.id} onClick={()=>setCategory(c.id)}>{c.id!=='all'&&<i className={c.id}/>} {c.label}</button>)}</div><span className="b-calendar-key importance-color-key" aria-label="星级颜色说明">{IMPORTANCE_LEVELS.map(level=><ImportanceStars key={level.stars} stars={level.stars} compact/>)}<i/>时间临近</span><label className="b-importance-select" title="公司事件按市星与行星较高值筛选，两组评分仍分别保留">重要性<select aria-label="按星级筛选" value={importanceFilter} onChange={e=>setImportanceFilter(e.target.value)}><option value="all">全部星级</option><option value="4+">4星以上 · 重点与核心</option>{IMPORTANCE_LEVELS.map(level=><option key={level.stars} value={level.stars}>{level.stars}星 · {level.label}</option>)}</select></label><details className="calendar-filters"><summary><Search size={16}/>筛选与搜索{(category!=='all'||search||highOnly||starOnly||assetFilter!=='all')&&<span className="filter-active-dot"/>}</summary><div className="calendar-filter-content">
-      <div className="filterbar"><label className="search"><Search size={16}/><input aria-label="搜索事件" placeholder="搜索事件 / 资产代码" value={search} onChange={e=>setSearch(e.target.value)}/></label><select aria-label="事件分类" value={category} onChange={e=>setCategory(e.target.value)}><option value="all">全部周期</option><option value="indices">指数增删与调权</option>{Object.entries(cats).map(([k,v])=><option key={k} value={k}>{v.label}</option>)}</select><button className={`filter-button ${highOnly?'on':''}`} onClick={()=>setHighOnly(!highOnly)}><Star size={15}/>4星以上</button><button className={`filter-button ${starOnly?'on':''}`} onClick={()=>setStarOnly(!starOnly)}><Bookmark size={15}/>已关注</button><select aria-label="资产关联筛选" value={assetFilter} onChange={e=>setAssetFilter(e.target.value)}><option value="all">全部资产</option><option value="watch">我的观察资产</option>{store.symbols.map(symbol=><option key={symbol} value={symbol}>{symbol} 关联事件</option>)}</select><button className="text-button" onClick={()=>{setCategory('all');setSearch('');setHighOnly(false);setStarOnly(false);setAssetFilter('all');setShowActivities(false);setImportanceFilter('all');}}>重置筛选</button><label className="window-switch"><input type="checkbox" checked={showWindows} onChange={e=>setShowWindows(e.target.checked)}/>显示前后观察窗口</label><label className="window-switch"><input type="checkbox" checked={showActivities} onChange={e=>setShowActivities(e.target.checked)}/>显示一般公司活动</label></div>
-      <div className="range-controls"><div><small>{rangeStart} — {rangeEnd}</small>{view==='upcoming'&&<><select aria-label="未来窗口天数" value={horizon} onChange={e=>setHorizon(Number(e.target.value))}><option value={14}>未来14天</option><option value={30}>未来30天</option></select><input type="date" aria-label="未来窗口起点" value={rangeAnchor} onChange={e=>{if(e.target.value){setRangeAnchor(e.target.value);setMonth(e.target.value.slice(0,7)+'-01');setDate(e.target.value);}}}/></>}{(view==='agenda'||view==='upcoming')&&<select aria-label="事件排序" value={sort} onChange={e=>setSort(e.target.value)}><option value="priority">重要性优先</option><option value="date">时间先后</option></select>}</div><div className="export-options"><select aria-label="导出节点范围" value={exportMode} onChange={e=>setExportMode(e.target.value as typeof exportMode)}><option value="all">事件＋阶段节点</option><option value="anchors">仅事件日</option><option value="stages">仅三阶段窗口</option></select><label><input type="checkbox" checked={exportAlarm} onChange={e=>setExportAlarm(e.target.checked)}/>导出提醒</label><button className="button secondary" onClick={exportICS}><ArrowDownToLine size={14}/>导出日历</button></div></div>
-    </div></details></div>
-    {(view==='month'||view==='week')?<><MonthCalendar month={month} selectedDate={date} today={today} week={view==='week'} timezone={timezone} selectedEventId={selected?.id} getDayEvents={dayEvents} onSelectDate={selectCalendarDate} onOpenEvent={openEvent} onMore={showDay}/><div className="calendar-bottom-note"><span><i className="event-key-dot"/>财报合并展示 · 市★ / 行★ 分别为市场 / 行业研究分档 · 细条为时间紧迫度</span><span>点选日期查看当天日程，点选事件展开详情{showWindows?'；虚线为研究观察窗口':''}</span></div></>:
-    <section className="calendar-alternate-view panel"><div className="agenda">{displayEvents.length===0?<Empty text="所选范围没有符合筛选的已收录事件，请检查数据覆盖"/>:displayEvents.map(e=><button key={e.id} className={`agenda-row importance-level importance-${getResearchImportance(e,today).stars}`} onClick={()=>openEvent(e,e.date)}><div className="agenda-date"><b>{Number(e.date.slice(-2))}</b><small>{Number(e.date.slice(5,7))}月</small></div><div className={`event-line ${cats[e.category].color}`}><span className="event-dot"/><div><strong>{e.title}</strong><small>{e.date} · {certs[e.certainty]} · {displayEventTime(e,timezone)}</small>{view==='upcoming'&&<small>{phaseWindows(e,rangeStart,rangeEnd).map(w=>`${phaseLabels[w.phase]} ${w.start}—${w.end}`).join(' · ')}</small>}</div></div>{e.corporate?<div className="company-list-priority"><CorporateStars event={e}/><small>{getEventPriority(e,today).label}</small></div>:<EventPriority event={e} referenceDate={today} compact/>}<ChevronRight size={16}/></button>)}</div></section>}
+    <section className="ft-command-bar" aria-label="事件日历主控栏">
+      <div className="ft-cmd-period">
+        <h2>{year}<span>年</span>{parse(month).getMonth()+1}<span>月</span></h2>
+        <div className="ft-cmd-nav">
+          <button type="button" className="ft-icon-btn" aria-label="上一周期" onClick={()=>move(-1)}><ChevronLeft size={18}/></button>
+          <button type="button" className="ft-today-btn" onClick={jumpToday}>今天</button>
+          <button type="button" className="ft-icon-btn" aria-label="下一周期" onClick={()=>move(1)}><ChevronRight size={18}/></button>
+        </div>
+        <span className="ft-cmd-count">{monthEvents.filter(e=>e.date>=rangeStart&&e.date<=rangeEnd&&e.scheduleStatus!=='cancelled').length} 项事件</span>
+        <button type="button" className="ft-source-pill" onClick={()=>setNav('sources')} title={sourceCoverageMessage(sync.snapshot,rangeStart,rangeEnd)}>
+          <i className="ft-live-dot"/>
+          <span>{sync.loading?'同步中':`${(sync.snapshot?.sources.filter(s=>s.status==='ok').length||3) + catalystScan.snapshot.sources.filter(s=>s.status==='ok').length} 官方源在线`}</span>
+        </button>
+      </div>
+
+      <div className="ft-cmd-categories" role="tablist" aria-label="事件分类">
+        {[{id:'all',label:'全部'},{id:'corporate',label:'公司与增持'},{id:'macro',label:'宏观监管'},{id:'institutional',label:'机构调仓'},{id:'derivatives',label:'交割'}].map(c=>(
+          <button key={c.id} type="button" className={category===c.id?'is-active':''} aria-pressed={category===c.id} onClick={()=>setCategory(c.id)}>
+            {c.id!=='all'&&<i className={`ft-cat-dot ${c.id}`}/>}{c.label}
+          </button>
+        ))}
+        <button type="button" className={`ft-star-toggle ${highOnly||importanceFilter==='4+'?'is-active':''}`} aria-pressed={highOnly||importanceFilter==='4+'} onClick={()=>{const next=!(highOnly||importanceFilter==='4+');setHighOnly(next);setImportanceFilter('all');}} title="只看 4 星与 5 星重磅催化">
+          <Star size={13}/>4★+ 重点
+        </button>
+      </div>
+
+      <div className="ft-cmd-tools">
+        <label className="ft-search-box">
+          <Search size={15}/>
+          <input aria-label="快捷搜索事件" placeholder="搜索代码或事件 (ANT · SPCX · TSLA)" value={search} onChange={e=>setSearch(e.target.value)}/>
+          {search&&<button type="button" className="ft-search-clear" aria-label="清除搜索" onClick={()=>setSearch('')}><X size={13}/></button>}
+        </label>
+
+        <div className="ft-view-tabs" role="group" aria-label="日历视图">
+          {[{id:'month',label:'月历'},{id:'week',label:'周历'},{id:'agenda',label:'时间轴'},{id:'upcoming',label:'观察窗'}].map(v=>(
+            <button key={v.id} type="button" className={view===v.id?'is-active':''} aria-pressed={view===v.id} onClick={()=>setView(v.id)}>{v.label}</button>
+          ))}
+        </div>
+
+        <details className="calendar-filters ft-filter-popover">
+          <summary><SlidersHorizontal size={15}/><span>筛选</span>{(category!=='all'||search||highOnly||starOnly||assetFilter!=='all'||importanceFilter!=='all'||showWindows||showActivities)&&<b className="filter-active-dot"/>}</summary>
+          <div className="calendar-filter-content">
+            <div className="filterbar">
+              <label className="calendar-month-jump"><span>跳转月份</span><input type="month" aria-label="跳转月份" min="2025-01" max="2030-12" value={month.slice(0,7)} onChange={e=>{if(e.target.value){setMonth(e.target.value+'-01');setDate(e.target.value+'-01');setRangeAnchor(e.target.value+'-01');setSelectedId('');}}}/></label>
+              <select aria-label="按星级筛选" value={importanceFilter} onChange={e=>setImportanceFilter(e.target.value)}><option value="all">全部星级</option><option value="4+">4星以上 · 重点与核心</option>{IMPORTANCE_LEVELS.map(level=><option key={level.stars} value={level.stars}>{level.stars}星 · {level.label}</option>)}</select>
+              <select aria-label="事件分类" value={category} onChange={e=>setCategory(e.target.value)}><option value="all">全部周期</option><option value="indices">指数增删与调权</option>{Object.entries(cats).map(([k,v])=><option key={k} value={k}>{v.label}</option>)}</select>
+              <button type="button" className={`filter-button ${starOnly?'on':''}`} onClick={()=>setStarOnly(!starOnly)}><Bookmark size={14}/>已收藏</button>
+              <select aria-label="资产关联筛选" value={assetFilter} onChange={e=>setAssetFilter(e.target.value)}><option value="all">全部资产</option><option value="watch">我的观察资产</option>{store.symbols.map(symbol=><option key={symbol} value={symbol}>{symbol} 关联事件</option>)}</select>
+              <label className="window-switch"><input type="checkbox" checked={showWindows} onChange={e=>setShowWindows(e.target.checked)}/>显示前后观察窗口</label>
+              <label className="window-switch"><input type="checkbox" checked={showActivities} onChange={e=>setShowActivities(e.target.checked)}/>显示一般公司活动</label>
+              <button type="button" className="text-button" onClick={()=>{setCategory('all');setSearch('');setHighOnly(false);setStarOnly(false);setAssetFilter('all');setShowActivities(false);setShowWindows(false);setImportanceFilter('all');}}>重置全部筛选</button>
+            </div>
+            <div className="range-controls">
+              <div><small>当前区间：{rangeStart} — {rangeEnd}</small>{view==='upcoming'&&<><select aria-label="未来窗口天数" value={horizon} onChange={e=>setHorizon(Number(e.target.value))}><option value={14}>未来14天</option><option value={30}>未来30天</option></select><input type="date" aria-label="未来窗口起点" value={rangeAnchor} onChange={e=>{if(e.target.value){setRangeAnchor(e.target.value);setMonth(e.target.value.slice(0,7)+'-01');setDate(e.target.value);}}}/></>}{(view==='agenda'||view==='upcoming')&&<select aria-label="事件排序" value={sort} onChange={e=>setSort(e.target.value)}><option value="priority">按待发生正序 / 已发生倒序</option><option value="date">纯日期顺序</option></select>}</div>
+              <div className="export-options"><select aria-label="导出节点范围" value={exportMode} onChange={e=>setExportMode(e.target.value as typeof exportMode)}><option value="all">事件＋阶段节点</option><option value="anchors">仅事件日</option><option value="stages">仅三阶段窗口</option></select><label><input type="checkbox" checked={exportAlarm} onChange={e=>setExportAlarm(e.target.checked)}/>导出提醒</label><button type="button" className="button secondary" onClick={exportICS}><ArrowDownToLine size={14}/>导出 ICS</button></div>
+            </div>
+          </div>
+        </details>
+
+        <button type="button" className="ft-btn-ghost" onClick={exportICS} title="导出当前区间 ICS 日历"><ArrowDownToLine size={15}/><span>导出</span></button>
+        <button type="button" className="ft-btn-primary" aria-label="新建事件" onClick={()=>{setEditing(undefined);setModal(true);}}><Plus size={16}/><span>新建</span></button>
+      </div>
+    </section>
+
+    <div className="b-workspace-columns"><div className="b-calendar-column">
+    {(view==='month'||view==='week')?<>
+      <MonthCalendar month={month} selectedDate={date} today={today} week={view==='week'} timezone={timezone} selectedEventId={selected?.id} getDayEvents={dayEvents} onSelectDate={selectCalendarDate} onOpenEvent={openEvent} onMore={showDay}/>
+      <div className="ft-calendar-legend">
+        <span className="ft-legend-item"><i className="ft-legend-bar insider"/>高管增持 (Code P)</span>
+        <span className="ft-legend-item"><i className="ft-legend-bar s5"/>5★ 核心窗口</span>
+        <span className="ft-legend-item"><i className="ft-legend-bar s4"/>4★ 重点催化</span>
+        <span className="ft-legend-item"><i className="ft-legend-bar s3"/>常规日程</span>
+        <span className="ft-legend-hint">浅灰底为已发生日期 · 蓝顶标为美东今日 ({today}) · 纯白底为未来待发生排期</span>
+      </div>
+    </>:
+    <section className="calendar-alternate-view panel">
+      <div className="agenda">
+        {agendaUpcoming.length===0&&agendaPast.length===0?<Empty text="所选范围没有符合筛选的已收录事件，请检查数据覆盖"/>:<>
+          {agendaUpcoming.length>0&&(
+            <div className="catalyst-zone upcoming-zone">
+              <div className="catalyst-zone-header">
+                <span className="catalyst-zone-dot upcoming"/>
+                <strong>待发生排期（{agendaUpcoming.length} 项）</strong>
+                <small>按距离美东今日 {today} 由近及远正序排列</small>
+              </div>
+              {agendaUpcoming.map(e=><button key={e.id} className={`agenda-row is-upcoming importance-level importance-${getResearchImportance(e,today).stars}`} onClick={()=>openEvent(e,e.date)}><div className="agenda-date"><b>{Number(e.date.slice(-2))}</b><small>{Number(e.date.slice(5,7))}月</small></div><div className={`event-line ${cats[e.category].color}`}><span className="event-dot"/><div><strong>{e.title}</strong><small><b className="catalyst-phase-pill upcoming">待发生</b> {e.date} · {certs[e.certainty]} · {displayEventTime(e,timezone)}</small>{view==='upcoming'&&<small>{phaseWindows(e,rangeStart,rangeEnd).map(w=>`${phaseLabels[w.phase]} ${w.start}—${w.end}`).join(' · ')}</small>}</div></div>{e.corporate?<div className="company-list-priority"><CorporateStars event={e}/><small>{getEventPriority(e,today).label}</small></div>:<EventPriority event={e} referenceDate={today} compact/>}<ChevronRight size={16}/></button>)}
+            </div>
+          )}
+          {agendaUpcoming.length>0&&agendaPast.length>0&&(
+            <div className="catalyst-timeline-divider" role="separator" aria-label="待发生日程与已发生日程分界线">
+              <span className="divider-line"/>
+              <span className="divider-badge">美东今日基准线 {today} · 上方为待发生排期（正序） ／ 下方为已发生事件（倒序）</span>
+              <span className="divider-line"/>
+            </div>
+          )}
+          {agendaPast.length>0&&(
+            <div className="catalyst-zone occurred-zone">
+              <div className="catalyst-zone-header">
+                <span className="catalyst-zone-dot occurred"/>
+                <strong>已发生事件（{agendaPast.length} 项）</strong>
+                <small>按发生日期由新到旧倒序排列</small>
+              </div>
+              {agendaPast.map(e=><button key={e.id} className={`agenda-row is-occurred importance-level importance-${getResearchImportance(e,today).stars}`} onClick={()=>openEvent(e,e.date)}><div className="agenda-date"><b>{Number(e.date.slice(-2))}</b><small>{Number(e.date.slice(5,7))}月</small></div><div className={`event-line ${cats[e.category].color}`}><span className="event-dot"/><div><strong>{e.title}</strong><small><b className="catalyst-phase-pill occurred">已发生</b> {e.date} · {certs[e.certainty]} · {displayEventTime(e,timezone)}</small>{view==='upcoming'&&<small>{phaseWindows(e,rangeStart,rangeEnd).map(w=>`${phaseLabels[w.phase]} ${w.start}—${w.end}`).join(' · ')}</small>}</div></div>{e.corporate?<div className="company-list-priority"><CorporateStars event={e}/><small>{getEventPriority(e,today).label}</small></div>:<EventPriority event={e} referenceDate={today} compact/>}<ChevronRight size={16}/></button>)}
+            </div>
+          )}
+        </>}
+      </div>
+    </section>}
     <details className="calendar-data-status"><summary><Database size={14}/>{sync.loading?'正在读取官方日程状态':`官方日程 ${sync.snapshot?.sources.filter(s=>s.status==='ok').length||0}/${sync.snapshot?.sources.length||3} 源可用`}<span>来源与覆盖范围</span></summary><SyncStatus sync={sync} onDetails={()=>setNav('sources')}/><p className="coverage-note">{sourceCoverageMessage(sync.snapshot,rangeStart,rangeEnd)}</p><p>空白日期只表示没有已收录事件；具体增删名单与未覆盖日期需核对官方来源。重要性为研究分档，紧迫度以美东今天 {today} 的交易日距离计算。</p></details>
     </div>{(!compactLayout||drawerOpen)&&<>{compactLayout&&<button className="event-detail-backdrop" aria-label="关闭事件详情遮罩" onClick={closeDrawer}/>}
     <aside className={`event-detail panel ${compactLayout?'detail-drawer':'b-event-reader'}`} id="event-detail" role={compactLayout?'dialog':'region'} aria-modal={compactLayout?true:undefined} aria-labelledby="drawer-event-title"><div className="detail-heading"><span><Focus size={18}/>事件研读</span><span className="badge">{pretty(date)}</span><button id="close-event-detail" aria-label="关闭事件详情" className={compactLayout?'':'b-reader-close'} onClick={closeDrawer}><X size={21}/></button></div><details className="b-day-disclosure" open={dayAgendaOpen} onToggle={e=>setDayAgendaOpen(e.currentTarget.open)}><summary>当天全部日程 <span>{selectedDayEvents.length} 个节点</span><ChevronDown size={16}/></summary><section className="selected-day-agenda" id="selected-day-agenda"><header><div><small>{new Intl.DateTimeFormat('zh-CN',{weekday:'long'}).format(parse(date))}</small><h3>{pretty(date)}<span>{selectedDayEvents.length} 个事件</span></h3></div><button className="text-button" onClick={()=>{setEditing(undefined);setModal(true);}}><Plus size={16}/>添加事件</button></header>{selectedDayEvents.length?selectedDayEvents.map(e=><button className={`selected-day-event importance-level importance-${getResearchImportance(e,today).stars}`} key={e.id} onClick={()=>openEvent(e,date)}><time>{e.date===date?displayEventTime(e,timezone):'观察窗口'}</time><i className={`agenda-category-dot ${e.category}`}/><span><strong>{e.title}</strong><small>{e.date===date?certs[e.certainty]:phaseLabels[getEventPhase(e,date)]} · {e.symbols.slice(0,3).join(' / ')}</small></span><b>{e.corporate?<CorporateStars event={e}/>:<>★ {getEventPriority(e,today).stars}</>}</b><ChevronRight size={17}/></button>):<p className="selected-day-empty">当天没有符合筛选的已收录事件。{getMarketSession(date).holiday||'可添加自己的研究日程。'}</p>}</section></details>{selected?<>

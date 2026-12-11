@@ -526,9 +526,9 @@ export function createAlertAndBriefingService({ calendarSync, catalystScanner, t
       .filter(e => e.status !== '已取消');
 
     const upcomingHighStars = [
-      ...allScheduled.filter(e => e.date >= dateET && e.date <= next72h && (e.stars || 4) >= 4),
+      ...allScheduled.filter(e => e.date >= dateET && e.date <= next14d && (e.stars || 4) >= 4),
       ...(catSnap.events || [])
-        .filter(e => e.state === 'scheduled' && e.date >= dateET && e.date <= next14d && e.stars >= 4)
+        .filter(e => (e.date > dateET || (e.date === dateET && e.state === 'scheduled')) && e.date <= next14d && e.stars >= 4)
         .map(e => ({
           id: e.id,
           date: e.date,
@@ -537,20 +537,23 @@ export function createAlertAndBriefingService({ calendarSync, catalystScanner, t
           stars: e.stars,
           category: e.kind,
           status: e.status,
+          summary: e.summary,
+          watch: e.watch,
           tickers: e.tickers,
           sources: e.sources,
         })),
     ]
-      .sort((a, b) => a.date.localeCompare(b.date) || b.stars - a.stars)
+      .filter((e, idx, arr) => arr.findIndex(x => x.id === e.id) === idx)
+      .sort((a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || '') || b.stars - a.stars)
       .map(e => ({
         ...e,
         temperatureChecks: crossCheckTickersWithTemperature(e.tickers, tempSnap).slice(0, 4),
       }));
 
     const recentCatalysts = (catSnap.events || [])
-      .filter(e => e.kind !== 'insider' && e.date >= shiftDays(dateET, -21) && e.date <= next14d && e.stars >= 4)
-      .sort((a, b) => b.date.localeCompare(a.date) || b.stars - a.stars)
-      .slice(0, 14)
+      .filter(e => e.kind !== 'insider' && e.date >= shiftDays(dateET, -21) && e.date <= dateET && !(e.date === dateET && e.state === 'scheduled') && e.stars >= 4)
+      .sort((a, b) => b.date.localeCompare(a.date) || (b.time || '').localeCompare(a.time || '') || b.stars - a.stars)
+      .slice(0, 15)
       .map(e => ({
         ...e,
         temperatureChecks: crossCheckTickersWithTemperature(e.tickers, tempSnap).slice(0, 4),
