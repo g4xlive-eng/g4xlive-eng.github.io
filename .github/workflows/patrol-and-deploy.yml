@@ -1,8 +1,6 @@
 name: ICMF US Market Patrol & Pages Deploy
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
   schedule:
     # Weekdays every 30 min during US pre-market, regular hours & post-close (12:00-23:30 UTC)

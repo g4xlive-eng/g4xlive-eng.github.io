@@ -459,11 +459,12 @@ function parseForm4OpenMarketPurchases(xml) {
 async function scanInsiderBuys(fetchImpl, now, env) {
   const earliest = bumpDate(eastern(now).date, -75);
   const userAgent = env.SEC_USER_AGENT || USER_AGENT;
+  const isLiveNet = fetchImpl === fetch;
   const groups = await inBatches(SEC_WATCH, async ([ticker, cik]) => {
     const submission = await getJSON(`${SEC_ORIGIN}/submissions/CIK${String(cik).padStart(10, '0')}.json`, fetchImpl, userAgent);
     const form4Rows = secRows(submission, cik, now)
       .filter(row => (row.form === '4' || row.form === '4/A') && row.filingDate >= earliest)
-      .slice(0, 10);
+      .slice(0, 12);
 
     const buys = [];
     for (const row of form4Rows) {
@@ -473,11 +474,17 @@ async function scanInsiderBuys(fetchImpl, now, env) {
       const rawXmlUrl = `${base}/${rawDoc}`;
       const humanUrl = /^xsl/i.test(row.primaryDocument) ? `${base}/${row.primaryDocument}` : `${base}/${row.accessionNumber}-index.htm`;
       let xml = '';
-      try {
-        xml = await getBody(rawXmlUrl, fetchImpl, { accept: 'application/xml, text/xml', userAgent });
-      } catch {
-        continue;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          if (isLiveNet && attempt > 0) await new Promise(r => setTimeout(r, 350));
+          xml = await getBody(rawXmlUrl, fetchImpl, { accept: 'application/xml, text/xml', userAgent });
+          if (isLiveNet) await new Promise(r => setTimeout(r, 90));
+          break;
+        } catch {
+          // Retry once on transient SEC EDGAR 429/503 burst throttling
+        }
       }
+      if (!xml) continue;
       const parsed = parseForm4OpenMarketPurchases(xml);
       if (!parsed) continue;
 
@@ -509,7 +516,7 @@ async function scanInsiderBuys(fetchImpl, now, env) {
       });
     }
     return buys;
-  });
+  }, 2);
   return groups.flat();
 }
 
