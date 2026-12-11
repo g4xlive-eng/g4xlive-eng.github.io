@@ -48,6 +48,23 @@ interface BriefingEvent {
   temperatureChecks?: TickerTempCheck[];
 }
 
+interface FocusWatchStock {
+  ticker: string;
+  name: string;
+  label: string;
+  theme: string;
+  asOf: string;
+  price: number | null;
+  dayReturn: number | null;
+  weekReturn: number | null;
+  relativeWeek: number | null;
+  temperature: number | null;
+  previousTemperature: number | null;
+  stage: string;
+  direction: string;
+  latestEvents: BriefingEvent[];
+}
+
 interface BriefingPayload {
   dateET: string;
   timeET: string;
@@ -74,6 +91,8 @@ interface BriefingPayload {
     summary: string;
     benchmarks: { ticker: string; name: string; weekReturn: number | null; monthReturn: number | null }[];
   };
+  focusWatchlist?: FocusWatchStock[];
+  insiderBuys?: BriefingEvent[];
   sectors: {
     id: string;
     name: string;
@@ -104,17 +123,16 @@ interface BriefingPayload {
 export default function PreMarketBriefing({
   onOpenTicker,
   onOpenCalendarSearch,
-  onOpenPushSettings,
 }: {
   onOpenTicker: (ticker: string) => void;
   onOpenCalendarSearch: (query: string, date?: string) => void;
-  onOpenPushSettings: () => void;
+  onOpenPushSettings?: () => void;
 }) {
   const [briefing, setBriefing] = useState<BriefingPayload | null>(null);
   const [historyDates, setHistoryDates] = useState<string[]>([]);
   const [selectedDate, setSelectedDate] = useState<string>('');
   const [loading, setLoading] = useState(true);
-  const [busyAction, setBusyAction] = useState<'' | 'generate' | 'macro' | 'push'>('');
+  const [busyAction, setBusyAction] = useState<'' | 'generate' | 'macro'>('');
   const [banner, setBanner] = useState<{ kind: 'info' | 'success' | 'warn'; text: string } | null>(null);
 
   const isStaticHost = process.env.NEXT_PUBLIC_STATIC_HOST === 'true';
@@ -152,7 +170,7 @@ export default function PreMarketBriefing({
     try {
       if (isStaticHost) {
         await loadBriefing();
-        setBanner({ kind: 'success', text: '已重新读取 GitHub Actions 云端自动构建的最新盘前简报快照。' });
+        setBanner({ kind: 'success', text: '已重新读取云端最新盘前简报、重点公司与高管增持快照。' });
         return;
       }
       const res = await fetch('/api/briefing/generate', { method: 'POST' });
@@ -175,7 +193,7 @@ export default function PreMarketBriefing({
     try {
       if (isStaticHost) {
         await loadBriefing();
-        setBanner({ kind: 'success', text: '已同步读取云端定时拉取的最新圣路易斯联储 FRED 官方宏观序列。' });
+        setBanner({ kind: 'success', text: '已同步读取最新圣路易斯联储 FRED 官方宏观序列。' });
         return;
       }
       const macroRes = await fetch('/api/macro/refresh', { method: 'POST' });
@@ -189,34 +207,6 @@ export default function PreMarketBriefing({
     }
   };
 
-  const handlePushBriefing = async () => {
-    setBusyAction('push');
-    setBanner(null);
-    try {
-      if (isStaticHost) {
-        onOpenPushSettings();
-        return;
-      }
-      const res = await fetch('/api/briefing/push', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dateET: briefing?.dateET }),
-      });
-      const data = await res.json();
-      if (data.ok) {
-        const sentChannels = (data.results || []).filter((r: { status: string }) => r.status === 'sent').map((r: { channel: string }) => r.channel).join('、');
-        setBanner({ kind: 'success', text: `盘前简报已推送至：${sentChannels}` });
-      } else {
-        const reason = data.results?.[0]?.detail || '未配置有效推送通道';
-        setBanner({ kind: 'warn', text: `尚未发送：${reason}（可点击右上角「配置推送通道」填写 Google Chat 或微信凭证）` });
-      }
-    } catch (err) {
-      setBanner({ kind: 'warn', text: err instanceof Error ? err.message : '推送请求失败' });
-    } finally {
-      setBusyAction('');
-    }
-  };
-
   const fmtPct = (v: number | null | undefined) => (v == null ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`);
 
   return (
@@ -225,7 +215,7 @@ export default function PreMarketBriefing({
         <div>
           <h2 id="briefing-heading"><Newspaper size={28} />ICMF 美股盘前简报</h2>
           <p>
-            回答“今天重点盯什么”：聚合市场环境温度、FRED 官方宏观实值/前值、未来 72 小时高星日程、近 14 天监管/SEC 扫描增量与股票池温度异动。
+            聚焦网页一站式盯盘：聚合 ANT / SPCX / TSLA 重点动态、高管公开市场真金白银增持（仅 Code P 买入）、FRED 官方宏观实值与全市场常规盘温度。
           </p>
         </div>
         <div className="gi-actions">
@@ -248,16 +238,9 @@ export default function PreMarketBriefing({
             <RefreshCw size={16} className={busyAction === 'macro' ? 'gi-spin' : ''} />
             {busyAction === 'macro' ? '同步 FRED 中…' : '同步宏观实值'}
           </button>
-          <button type="button" className="gi-btn" disabled={!!busyAction} onClick={() => void handleRegenerate()}>
+          <button type="button" className="gi-btn primary" disabled={!!busyAction} onClick={() => void handleRegenerate()}>
             <Sparkles size={16} className={busyAction === 'generate' ? 'gi-spin' : ''} />
-            {busyAction === 'generate' ? '研判生成中…' : '刷新今日简报'}
-          </button>
-          <button type="button" className="gi-btn primary" disabled={!!busyAction || !briefing} onClick={() => void handlePushBriefing()}>
-            <Send size={16} />
-            {busyAction === 'push' ? '推送中…' : '推送至 Google Chat / 微信'}
-          </button>
-          <button type="button" className="gi-btn accent" onClick={onOpenPushSettings}>
-            <BellRing size={16} />配置推送通道
+            {busyAction === 'generate' ? '刷新中…' : '刷新最新简报'}
           </button>
         </div>
       </header>
@@ -274,6 +257,107 @@ export default function PreMarketBriefing({
             <span>常规盘温度截至：<strong>{briefing.sourceFreshness.temperatureAsOf}</strong></span>
             <span>研判引擎：<strong>{briefing.synthesis.engineLabel}</strong></span>
           </div>
+
+          {/* 专项模块 A：ANT / SPCX / TSLA 重点标的追踪 */}
+          {briefing.focusWatchlist && briefing.focusWatchlist.length > 0 && (
+            <section className="gi-section" aria-label="重点标的 ANT SPCX TSLA 专项追踪">
+              <div className="gi-section-head">
+                <h3><Sparkles size={21} />重点标的专项盯盘：ANT · SPCX · TSLA</h3>
+                <small>实时关联常规盘五因子温度、SEC 8-K / 13G 重大披露与联邦行业监管</small>
+              </div>
+              <div className="gi-focus-trio">
+                {briefing.focusWatchlist.map(fw => (
+                  <article key={fw.ticker} className="gi-focus-card">
+                    <div className="gi-focus-card-head">
+                      <div>
+                        <span className="gi-focus-symbol">{fw.ticker}</span>
+                        <strong>{fw.name}</strong>
+                        <small>{fw.theme}</small>
+                      </div>
+                      <div className="gi-focus-price-col">
+                        <b>{fw.price != null ? `$${fw.price.toFixed(2)}` : '—'}</b>
+                        <small>单日 {fmtPct(fw.dayReturn)} · 5日 {fmtPct(fw.weekReturn)}</small>
+                        <span
+                          className="gi-temp-pill"
+                          data-hot={(fw.temperature ?? 0) >= 80}
+                          data-cold={(fw.temperature ?? 50) <= 35}
+                        >
+                          温度 {fw.temperature ?? '—'}分 · {fw.stage}
+                        </span>
+                      </div>
+                    </div>
+                    <ul className="gi-focus-events">
+                      {fw.latestEvents.length > 0 ? fw.latestEvents.map(ev => (
+                        <li key={ev.id}>
+                          <div>
+                            <time>{ev.date}</time>
+                            <strong>{ev.title}</strong>
+                          </div>
+                          <p>{ev.summary}</p>
+                          {ev.sources?.[0]?.url && (
+                            <a href={ev.sources[0].url} target="_blank" rel="noreferrer">
+                              {ev.sources[0].name} <ExternalLink size={12} />
+                            </a>
+                          )}
+                        </li>
+                      )) : (
+                        <li><p className="muted">近期暂无新增异常 SEC 披露</p></li>
+                      )}
+                    </ul>
+                    <div className="gi-focus-foot">
+                      <button type="button" className="gi-btn" onClick={() => onOpenTicker(fw.ticker)}>
+                        查看 {fw.ticker} 温度曲线
+                      </button>
+                      <button type="button" className="gi-btn" onClick={() => onOpenCalendarSearch(fw.ticker)}>
+                        在日历筛选 {fw.ticker}
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* 专项模块 B：高管公开市场增持雷达（仅 Code P 现金买入，剔除减持） */}
+          {briefing.insiderBuys && briefing.insiderBuys.length > 0 && (
+            <section className="gi-section" aria-label="高管与董事公开市场真金白银增持雷达">
+              <div className="gi-section-head">
+                <h3><TrendingUp size={21} />高管与董事公开市场增持雷达（仅 SEC Form 4 Code P 现金买入）</h3>
+                <small>已严格剔除一切高管减持 (Code S)、期权/RSU 行权 (Code M) 与扣税卖股噪音</small>
+              </div>
+              <div className="gi-cards-grid">
+                {briefing.insiderBuys.map(buy => (
+                  <article key={buy.id} className={`gi-event-card gi-insider-card importance-${buy.stars}`}>
+                    <div className="gi-event-card-top">
+                      <span>美东 <strong>{buy.date}</strong> · <strong style={{ color: '#146c43' }}>{buy.status}</strong></span>
+                      <ImportanceStars stars={buy.stars} compact />
+                    </div>
+                    <h4>{buy.title}</h4>
+                    <p>{buy.summary}</p>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
+                      <div className="gi-ticker-badges">
+                        {(buy.temperatureChecks?.length
+                          ? buy.temperatureChecks.map(t => ({ ticker: t.ticker, label: `${t.ticker} · 当前温度 ${t.temperature ?? '—'}分 (${t.stage})` }))
+                          : (buy.tickers || []).map(tk => ({ ticker: tk, label: tk }))
+                        ).map(item => (
+                          <button key={item.ticker} type="button" className="gi-ticker-badge" onClick={() => onOpenTicker(item.ticker)}>
+                            {item.label}
+                          </button>
+                        ))}
+                      </div>
+                      <div style={{ display: 'flex', gap: 10 }}>
+                        {(buy.sources || []).slice(0, 1).map(src => (
+                          <a key={src.url} href={src.url} target="_blank" rel="noreferrer">
+                            {src.name} <ExternalLink size={13} />
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* 模块 1：今日主线与环境/板块温度 */}
           <section className="gi-section" aria-label="今日市场主线与板块温度">

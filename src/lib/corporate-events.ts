@@ -318,9 +318,33 @@ const researchedCompanies:CorporateWatch[] = [
       "分红覆盖和全年指引"
     ],
     "irUrl": "https://www.enbridge.com/investment-center"
+  },
+  {
+    "ticker": "ANT",
+    "name": "Anthropic",
+    "group": "企业软件与AI应用",
+    "role": "前沿大模型企业级商业化、API/Claude 订阅 ARR 与算力效率核心锚",
+    "focus": [
+      "企业级 Claude ARR 增速、净留存率与推理毛利率",
+      "云厂商算力合作协议、训练资本开支与现金消耗",
+      "IPO 后 180 天锁定期节点、董事/高管公开市场增持与 AI 监管合规"
+    ],
+    "irUrl": "https://www.sec.gov/edgar/browse/?CIK=0002130357"
+  },
+  {
+    "ticker": "SPCX",
+    "name": "SpaceX",
+    "group": "商业航天与算力基建",
+    "role": "全球商业发射垄断龙头、Starlink 卫星互联网现金牛与 AI 算力基础设施锚",
+    "focus": [
+      "Starlink 订阅用户净增、ARPU、直连手机频谱与自由现金流",
+      "Starship 星舰 FAA 环评/发射许可节奏与国防商业发射订单",
+      "513 亿美元 GPU 算力集群租赁交付进度及独立上市战略估值"
+    ],
+    "irUrl": "https://www.sec.gov/edgar/browse/?CIK=0001181412"
   }
 ];
-for(const company of researchedCompanies){const index=CORPORATE_WATCHLIST.findIndex(item=>item.ticker===company.ticker);if(index>=0)CORPORATE_WATCHLIST[index]=company;else CORPORATE_WATCHLIST.push(company);}
+for(const company of researchedCompanies){const index=CORPORATE_WATCHLIST.findIndex(item=>item.ticker===company.ticker);if(index>=0)CORPORATE_WATCHLIST[index]=company;else CORPORATE_WATCHLIST.unshift(company);}
 const src=(name:string,url:string):EventSource=>({name,url,verifiedAt:CORPORATE_VERIFIED_AT});
 export const CORPORATE_SOURCES = {
   nvda:src('NVIDIA 官方财报会议公告（2026-10-28）','https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Sets-Conference-Call-for-Third-Quarter-Financial-Results/default.aspx'),

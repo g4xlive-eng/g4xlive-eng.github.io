@@ -548,16 +548,54 @@ export function createAlertAndBriefingService({ calendarSync, catalystScanner, t
       }));
 
     const recentCatalysts = (catSnap.events || [])
-      .filter(e => e.date >= prior14d && e.date <= next14d && e.stars >= 4)
+      .filter(e => e.kind !== 'insider' && e.date >= shiftDays(dateET, -21) && e.date <= next14d && e.stars >= 4)
       .sort((a, b) => b.date.localeCompare(a.date) || b.stars - a.stars)
-      .slice(0, 12)
+      .slice(0, 14)
       .map(e => ({
         ...e,
         temperatureChecks: crossCheckTickersWithTemperature(e.tickers, tempSnap).slice(0, 4),
       }));
 
+    const insiderBuys = (catSnap.events || [])
+      .filter(e => e.kind === 'insider')
+      .sort((a, b) => b.date.localeCompare(a.date) || b.stars - a.stars)
+      .slice(0, 12)
+      .map(e => ({
+        ...e,
+        temperatureChecks: crossCheckTickersWithTemperature(e.tickers, tempSnap).slice(0, 2),
+      }));
+
+    const focusMeta = [
+      { ticker: 'ANT', label: 'Anthropic · 前沿 AI 大模型', theme: 'Claude 企业级 ARR · IPO 治理与高管增持' },
+      { ticker: 'SPCX', label: 'SpaceX · 商业航天与算力基建', theme: 'Starship/Starlink · 513 亿美元 GPU 算力租赁' },
+      { ticker: 'TSLA', label: '特斯拉 · 智驾 Robotaxi 与储能', theme: 'FSD/FMVSS 监管准入 · 独立战略与交付毛利' },
+    ];
+    const focusWatchlist = focusMeta.map(meta => {
+      const stock = (tempSnap.stocks || []).find(s => s.ticker === meta.ticker);
+      const eventsForTicker = (catSnap.events || [])
+        .filter(e => (e.tickers || []).includes(meta.ticker))
+        .sort((a, b) => b.date.localeCompare(a.date) || b.stars - a.stars)
+        .slice(0, 4);
+      return {
+        ticker: meta.ticker,
+        name: stock?.name || meta.label.split(' · ')[0],
+        label: meta.label,
+        theme: meta.theme,
+        asOf: stock?.asOf || tempSnap.analysisAsOf,
+        price: stock?.price ?? null,
+        dayReturn: stock?.dayReturn ?? null,
+        weekReturn: stock?.weekReturn ?? null,
+        relativeWeek: stock?.relativeWeek ?? null,
+        temperature: stock?.temperature ?? null,
+        previousTemperature: stock?.previousTemperature ?? null,
+        stage: stock?.stage || '待更新',
+        direction: stock?.direction || 'flat',
+        latestEvents: eventsForTicker,
+      };
+    });
+
     const topSectors = [...(tempSnap.sectors || [])].sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
-    const temperatureMovers = extractSignificantTemperatureMovers(tempSnap, 10);
+    const temperatureMovers = extractSignificantTemperatureMovers(tempSnap, 12);
 
     const synthesis = await synthesizeBriefingSummary(
       {
@@ -599,6 +637,8 @@ export function createAlertAndBriefingService({ calendarSync, catalystScanner, t
         summary: tempSnap.environment?.summary,
         benchmarks: tempSnap.environment?.benchmarks || [],
       },
+      focusWatchlist,
+      insiderBuys,
       sectors: topSectors.map(s => ({
         id: s.id,
         name: s.name,

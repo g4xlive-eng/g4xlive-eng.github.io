@@ -62,9 +62,9 @@ jobs:
           HOUR_ET=$(TZ=America/New_York date +%H)
           MIN_ET=$(TZ=America/New_York date +%M)
           if [ "$HOUR_ET" = "08" ] && [ "$MIN_ET" -ge "25" ] && [ "$MIN_ET" -le "50" ]; then
-            node scripts/export-static-api.mjs --push-briefing
+            node scripts/export-static-api.mjs --force --push-briefing
           else
-            node scripts/export-static-api.mjs
+            node scripts/export-static-api.mjs --force
           fi
 
       - name: Build static site for GitHub Pages

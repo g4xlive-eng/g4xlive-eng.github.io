@@ -108,8 +108,71 @@ test('Federal Register returns separate publication, effective and deadline date
 });
 
 test('source failures are distinguishable from valid empty coverage', async () => {
-  assert.equal(CATALYST_FEED_DEFINITIONS.length, 5);
+  assert.equal(CATALYST_FEED_DEFINITIONS.length, 8);
   await assert.rejects(scanCatalystSource('senate-hearings', { now, fetchImpl: () => text('<html>blocked</html>') }), /无效|有效/);
   assert.deepEqual(await scanCatalystSource('senate-hearings', { now, fetchImpl: () => text('<css_meetings_scheduled/>') }), []);
   await assert.rejects(scanCatalystSource('senate-hearings', { now, fetchImpl: () => new Response(null, { status: 403 }) }), /403/);
 });
+
+test('sec-insider-buys strictly captures Code P open-market purchases and rejects Code S sales and Code M exercises', async () => {
+  const keys = ['form', 'filingDate', 'reportDate', 'accessionNumber', 'acceptanceDateTime', 'items', 'primaryDocument'];
+  const antRecords = [
+    ['4', '2026-12-08', '2026-12-07', '0002130357-26-000010', '2026-12-08T15:00:00Z', '', 'xslF345X06/buy.xml'],
+    ['4', '2026-12-07', '2026-12-06', '0002130357-26-000009', '2026-12-07T15:00:00Z', '', 'xslF345X06/sale.xml'],
+    ['4', '2026-12-06', '2026-12-05', '0002130357-26-000008', '2026-12-06T15:00:00Z', '', 'xslF345X06/exercise.xml'],
+  ];
+  const emptyRec = [['8-K', '2026-01-01', '2026-01-01', '0000000001-26-000001', '2026-01-01T12:00:00Z', '9.01', 'old.htm']];
+  const makeXml = (code, acq, shares, price) => `<?xml version="1.0"?><ownershipDocument>
+    <reportingOwner><reportingOwnerId><rptOwnerName>LIDDELL CHRISTOPHER</rptOwnerName></reportingOwnerId>
+    <reportingOwnerRelationship><isDirector>true</isDirector><officerTitle></officerTitle></reportingOwnerRelationship></reportingOwner>
+    <aff10b5One>0</aff10b5One>
+    <nonDerivativeTable><nonDerivativeTransaction>
+      <transactionDate><value>2026-12-07</value></transactionDate>
+      <transactionCoding><transactionCode>${code}</transactionCode></transactionCoding>
+      <transactionAmounts>
+        <transactionShares><value>${shares}</value></transactionShares>
+        <transactionPricePerShare><value>${price}</value></transactionPricePerShare>
+        <transactionAcquiredDisposedCode><value>${acq}</value></transactionAcquiredDisposedCode>
+      </transactionAmounts>
+      <postTransactionAmounts><sharesOwnedFollowingTransaction><value>50000</value></sharesOwnedFollowingTransaction></postTransactionAmounts>
+    </nonDerivativeTransaction></nonDerivativeTable></ownershipDocument>`;
+
+  const fetchImpl = url => {
+    if (url.endsWith('/buy.xml')) return text(makeXml('P', 'A', 20000, 83));
+    if (url.endsWith('/sale.xml')) return text(makeXml('S', 'D', 90000, 120));
+    if (url.endsWith('/exercise.xml')) return text(makeXml('M', 'A', 150000, 15));
+    const cik = Number(url.match(/CIK(\d+)\.json$/)?.[1]);
+    const rows = cik === 2130357 ? antRecords : emptyRec;
+    return json({ cik, filings: { recent: Object.fromEntries(keys.map((k, i) => [k, rows.map(r => r[i])])) } });
+  };
+  const buys = await scanCatalystSource('sec-insider-buys', { now, fetchImpl });
+  assert.equal(buys.length, 1);
+  assert.equal(buys[0].kind, 'insider');
+  assert.deepEqual(buys[0].tickers, ['ANT']);
+  assert.equal(buys[0].stars, 5);
+  assert.match(buys[0].title, /高管真金白银增持/);
+  assert.match(buys[0].summary, /166\.0 万美元/);
+});
+
+test('sec-focus-watch extracts material 8-K and 13G disclosures for ANT, SPCX and TSLA', async () => {
+  const keys = ['form', 'filingDate', 'reportDate', 'accessionNumber', 'acceptanceDateTime', 'items', 'primaryDocument'];
+  const spcxRecords = [
+    ['8-K', '2026-12-07', '2026-12-07', '0001628280-26-077534', '2026-12-07T21:05:00Z', '8.01', 'spcx-20261207.htm'],
+    ['SCHEDULE 13G/A', '2026-11-16', '2026-11-15', '0001213900-26-120715', '2026-11-16T14:00:00Z', '', 'primary_doc.xml'],
+  ];
+  const emptyRec = [['8-K', '2026-01-01', '2026-01-01', '0000000001-26-000001', '2026-01-01T12:00:00Z', '9.01', 'old.htm']];
+  const fetchImpl = url => {
+    if (url.endsWith('/spcx-20261207.htm')) {
+      return text('<html><body>Item 8.01 Other Events. evaluating a potential combination between SpaceX and Tesla. unable to reach agreement on price and discontinue.</body></html>');
+    }
+    const cik = Number(url.match(/CIK(\d+)\.json$/)?.[1]);
+    const rows = cik === 1181412 ? spcxRecords : emptyRec;
+    return json({ cik, filings: { recent: Object.fromEntries(keys.map((k, i) => [k, rows.map(r => r[i])])) } });
+  };
+  const focus = await scanCatalystSource('sec-focus-watch', { now, fetchImpl });
+  assert.equal(focus.length, 2);
+  assert.deepEqual(focus[0].tickers, ['SPCX', 'TSLA']);
+  assert.match(focus[0].title, /终止 SpaceX 与特斯拉合并评估/);
+  assert.match(focus[1].title, /SCHEDULE 13G\/A/);
+});
+

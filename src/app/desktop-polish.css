@@ -1,0 +1,897 @@
+/* ==========================================================================
+   ICMF Desktop Editorial Workbench Polish (Light B-Scheme · High-Legibility)
+   Crafted for desktop & ultrawide research monitors (1440p / 3440x1440).
+   ========================================================================== */
+
+:root {
+  --ui-canvas: #f1f4f2;
+  --ui-surface: #ffffff;
+  --ui-inner: #f6f8f7;
+  --ui-line: #d6dfda;
+  --ui-line-strong: #bcc9c2;
+  --ui-title: #13221b;
+  --ui-body: #2a3a33;
+  --ui-muted: #52635a;
+  --ui-accent: #135d49;
+  --ui-accent-hover: #0c4737;
+  --ui-accent-soft: #eaf4f0;
+  --shadow-card: 0 1px 2px rgba(16, 36, 28, 0.04), 0 8px 24px -8px rgba(16, 36, 28, 0.06);
+  --shadow-hover: 0 4px 14px -3px rgba(16, 36, 28, 0.11), 0 1px 3px rgba(16, 36, 28, 0.05);
+}
+
+/* Luminous, high-contrast 1-5 Star Editorial Palette */
+.importance-5 {
+  --importance-ink: #191d24;
+  --importance-tint: #fff1f3;
+  --importance-box: #fbd4dc;
+  --importance-border: #d96b82;
+}
+.importance-4 {
+  --importance-ink: #191d24;
+  --importance-tint: #fff8eb;
+  --importance-box: #fae1b0;
+  --importance-border: #cc8e28;
+}
+.importance-3 {
+  --importance-ink: #191d24;
+  --importance-tint: #eff6ff;
+  --importance-box: #d3e5fc;
+  --importance-border: #4d85c4;
+}
+.importance-2 {
+  --importance-ink: #191d24;
+  --importance-tint: #f6f3ff;
+  --importance-box: #e5dbfb;
+  --importance-border: #8a68c0;
+}
+.importance-1 {
+  --importance-ink: #191d24;
+  --importance-tint: #f4f6f9;
+  --importance-box: #dfe6ef;
+  --importance-border: #73849a;
+}
+
+/* 1. Frosted Glass Sticky Masthead */
+.app-shell.b-research-shell .b-masthead {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(19, 93, 73, 0.11);
+  box-shadow: 0 1px 3px rgba(16, 36, 28, 0.03), 0 8px 24px -10px rgba(16, 36, 28, 0.06);
+}
+
+.b-research-shell .b-header-brand > svg {
+  padding: 6px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #eaf5f0, #d8ece3);
+  border: 1px solid #b8d9cb;
+  color: var(--ui-accent);
+  box-shadow: 0 1px 2px rgba(19, 93, 73, 0.08);
+}
+
+.b-research-shell .b-header-brand strong {
+  letter-spacing: -0.02em;
+}
+
+.b-research-shell .b-header-brand > span {
+  padding: 2px 9px;
+  border-radius: 6px;
+  background: #f3f6f5;
+  border: 1px solid #dce4df;
+  font-size: 14px;
+  font-weight: 600;
+  color: #3a4d43;
+}
+
+.b-research-shell .b-primary-nav :is(a, button) {
+  position: relative;
+  padding: 0 10px;
+  font-weight: 550;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+
+.b-research-shell .b-primary-nav :is(a, button):hover {
+  color: var(--ui-accent);
+  background: rgba(19, 93, 73, 0.04);
+}
+
+.b-research-shell .b-primary-nav .selected {
+  font-weight: 700;
+  color: var(--ui-accent);
+}
+
+.b-research-shell .b-primary-nav .b-catalyst-count {
+  border-radius: 999px;
+  padding: 1px 7px;
+  background: #fef0d6;
+  border: 1px solid #d4952a;
+  color: #6b4200;
+  box-shadow: 0 1px 2px rgba(180, 115, 20, 0.12);
+}
+
+/* 2. Sleek Compact Cloud & Official Feed Status Pills */
+.cloud-workspace-status {
+  margin-bottom: 10px;
+  border: 1px solid #d6e2dc;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.78);
+  padding: 5px 14px;
+}
+
+.cloud-workspace-status > summary {
+  font-size: 13.5px;
+  padding: 2px 0;
+}
+
+.calendar-first.b-research-shell .b-calendar-status {
+  margin-bottom: 6px;
+}
+
+.calendar-first.b-research-shell .b-calendar-status > button {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--ui-line);
+  font-size: 13px;
+  font-weight: 550;
+  box-shadow: 0 1px 2px rgba(16, 36, 28, 0.03);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.calendar-first.b-research-shell .b-calendar-status > button:hover {
+  border-color: var(--ui-accent);
+  box-shadow: 0 2px 6px rgba(19, 93, 73, 0.09);
+}
+
+/* 3. Calendar Hero Controls Refinement */
+.calendar-first.b-research-shell .calendar-hero {
+  margin: 4px 0 14px;
+  padding: 12px 18px;
+  background: #ffffff;
+  border: 1px solid var(--ui-line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+.calendar-first.b-research-shell :is(.month-arrow, .calendar-today, .calendar-month-jump input, .b-view-select, .b-export-button) {
+  border-radius: 8px;
+  border-color: #cbd6d0;
+  font-weight: 550;
+  transition: all 0.15s ease;
+}
+
+.calendar-first.b-research-shell :is(.month-arrow, .calendar-today, .b-export-button):hover {
+  background: var(--ui-accent-soft);
+  border-color: var(--ui-accent);
+  color: var(--ui-accent);
+}
+
+.calendar-first.b-research-shell .b-header-search {
+  border-radius: 9px;
+  background: #f8faf9;
+  border-color: #cbd6d0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.calendar-first.b-research-shell .b-header-search:focus-within {
+  background: #ffffff;
+  border-color: var(--ui-accent);
+}
+
+.calendar-first.b-research-shell .calendar-add {
+  border-radius: 8px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(19, 93, 73, 0.22);
+}
+
+/* 4. Signature Focus Spotlight Strip (ANT · SPCX · TSLA & Code P Insider Buys) */
+.focus-spotlight {
+  margin: 0 0 16px;
+  padding: 16px 20px 18px;
+  background: #ffffff;
+  border: 1px solid #c9d8d1;
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+.focus-spotlight-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-bottom: 13px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #e6ece9;
+}
+
+.focus-spotlight-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.focus-spotlight-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: #e8f4ef;
+  border: 1px solid #b3d6c8;
+  color: #0f5340;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.focus-spotlight-title strong {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ui-title);
+  letter-spacing: -0.01em;
+}
+
+.focus-spotlight-title small {
+  font-size: 13.5px;
+  color: var(--ui-muted);
+}
+
+.focus-spotlight-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.focus-insider-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 9px;
+  background: #eef8f3;
+  border: 1px solid #7fc09f;
+  color: #104f35;
+  font-size: 14px;
+  font-weight: 650;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.focus-insider-pill:hover {
+  background: #e0f3ea;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(16, 79, 53, 0.12);
+}
+
+.focus-insider-pill b {
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: #135d49;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-insider-pill small {
+  color: #2f6b53;
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.focus-clear-pill {
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #fff5f5;
+  border: 1px solid #e0a6b1;
+  color: #96293e;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.focus-spotlight-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 1180px) {
+  .focus-spotlight-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.focus-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #fafcfb;
+  border: 1px solid #d5e0da;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.focus-card:hover {
+  background: #ffffff;
+  border-color: #9ec0b2;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-hover);
+}
+
+.focus-card.is-active {
+  background: #f2f9f6;
+  border-color: var(--ui-accent);
+  box-shadow: 0 0 0 2px rgba(19, 93, 73, 0.14);
+}
+
+.focus-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.focus-card-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.focus-ticker-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: #142820;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.focus-card-identity h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ui-title);
+}
+
+.focus-card-identity small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--ui-muted);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 260px;
+}
+
+.focus-quote-block {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.focus-price {
+  display: block;
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.2;
+  color: var(--ui-title);
+}
+
+.focus-return {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ui-muted);
+}
+
+.focus-return.pos {
+  color: #136f48;
+}
+
+.focus-return.neg {
+  color: #b42d43;
+}
+
+.focus-temp-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #f1f5f3;
+  border: 1px solid #e1e8e4;
+}
+
+.focus-temp-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ui-muted);
+  white-space: nowrap;
+}
+
+.focus-temp-track {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: #dce5e0;
+  overflow: hidden;
+}
+
+.focus-temp-track > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #1b7f62;
+  transition: width 0.3s ease;
+}
+
+.focus-temp-track > i[data-cold="true"] {
+  background: #3b78b8;
+}
+
+.focus-temp-track > i[data-hot="true"] {
+  background: #cc445e;
+}
+
+.focus-temp-badge {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: #ffffff;
+  border: 1px solid #c6d4cd;
+  color: var(--ui-title);
+  white-space: nowrap;
+}
+
+.focus-temp-badge[data-cold="true"] {
+  background: #e8f1fc;
+  border-color: #84aee0;
+  color: #16487d;
+}
+
+.focus-temp-badge[data-hot="true"] {
+  background: #fdecef;
+  border-color: #dc8596;
+  color: #8f2138;
+}
+
+.focus-insider-highlight {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: #edf9f2;
+  border: 1px solid #9ad3b3;
+  color: #0f5638;
+  font-size: 13px;
+  font-weight: 650;
+  text-align: left;
+}
+
+.focus-insider-highlight:hover {
+  background: #e1f5ea;
+}
+
+.focus-insider-highlight > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.focus-latest-catalyst {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #dbe4df;
+  color: var(--ui-body);
+  font-size: 13.5px;
+  font-weight: 550;
+  text-align: left;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.focus-latest-catalyst:hover {
+  border-color: var(--ui-accent);
+  background: #f6fbf8;
+}
+
+.focus-latest-catalyst > time {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #eef3f0;
+  color: var(--ui-accent);
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.focus-latest-catalyst > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.focus-latest-empty {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #f5f7f6;
+  color: var(--ui-muted);
+  font-size: 13px;
+}
+
+.focus-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.focus-action-btn {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid #cdd8d2;
+  color: var(--ui-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+
+.focus-action-btn:hover {
+  background: var(--ui-accent-soft);
+  border-color: var(--ui-accent);
+  color: var(--ui-accent);
+}
+
+.focus-action-btn.active {
+  background: var(--ui-accent);
+  border-color: var(--ui-accent);
+  color: #ffffff;
+}
+
+/* 5. Monthly Focus Strip & 7-Column Calendar Polish */
+.b-research-shell .b-focus-strip {
+  background: #ffffff;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  padding: 10px 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(16, 36, 28, 0.03);
+}
+
+.b-research-shell .b-focus-events > button {
+  border-radius: 8px;
+  padding: 6px 14px;
+  margin: 0 4px;
+  border-left: 3px solid var(--importance-border, var(--ui-line));
+  background: var(--importance-tint, #f9fbfa);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.b-research-shell .b-focus-events > button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(16, 36, 28, 0.08);
+}
+
+.calendar-first.b-research-shell .native-calendar {
+  border-radius: 14px;
+  border-color: #cad6cf;
+  box-shadow: var(--shadow-card);
+}
+
+.calendar-first.b-research-shell .native-weekdays {
+  background: #f7faf8;
+  border-bottom: 1px solid #d4dfd8;
+  height: 42px;
+}
+
+.calendar-first.b-research-shell .native-weekdays > span {
+  font-weight: 650;
+  color: #3e5047;
+  letter-spacing: 0.02em;
+}
+
+.calendar-first.b-research-shell .native-day {
+  padding: 9px 10px;
+  border-right-color: #e2e9e5;
+  border-bottom-color: #e2e9e5;
+  transition: background-color 0.14s ease;
+}
+
+.calendar-first.b-research-shell .native-day:hover {
+  background: #fafdfb;
+}
+
+.calendar-first.b-research-shell .native-day.is-weekend,
+.calendar-first.b-research-shell .native-day.is-outside {
+  background: #f7f9f8;
+}
+
+.calendar-first.b-research-shell .native-day.is-today {
+  background: linear-gradient(180deg, #ecf7f2 0%, #ffffff 72%);
+}
+
+.calendar-first.b-research-shell .native-day.is-today .native-date-number {
+  box-shadow: 0 2px 8px rgba(19, 93, 73, 0.28);
+}
+
+.calendar-first.b-research-shell .native-day.is-selected {
+  background: #eff7f3;
+}
+
+.calendar-first.b-research-shell .native-day-events {
+  gap: 5px;
+}
+
+.app-shell.calendar-first.b-research-shell .native-event.importance-level {
+  border-radius: 7px;
+  border-width: 1px;
+  border-left-width: 3.5px;
+  padding: 3px 7px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  transition: transform 0.13s ease, box-shadow 0.13s ease, filter 0.13s ease;
+}
+
+.app-shell.calendar-first.b-research-shell .native-event.importance-level:hover {
+  outline: none;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 11px -2px rgba(15, 23, 42, 0.12);
+}
+
+.app-shell.calendar-first.b-research-shell .native-event.importance-level.is-event-selected {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 0;
+  box-shadow: 0 4px 12px rgba(19, 93, 73, 0.16);
+}
+
+/* Sticky Right-Hand Event Reader Card */
+.calendar-first.b-research-shell .b-event-reader {
+  border-radius: 14px;
+  border-color: #cad6cf;
+  box-shadow: var(--shadow-card);
+}
+
+.calendar-first.b-research-shell .b-event-reader .detail-heading {
+  background: #f8fbf9;
+  border-bottom-color: #dce5df;
+}
+
+/* 6. Catalyst Scanner Quick Pills & Elevated Cards */
+.catalyst-quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 4px 0 14px;
+}
+
+.catalyst-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #cbd6d0;
+  color: var(--ui-body);
+  font-size: 14.5px;
+  font-weight: 600;
+  transition: all 0.14s ease;
+}
+
+.catalyst-pill:hover {
+  border-color: var(--ui-accent);
+  background: #f3f9f6;
+  color: var(--ui-accent);
+}
+
+.catalyst-pill.active {
+  background: var(--ui-accent);
+  border-color: var(--ui-accent);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(19, 93, 73, 0.22);
+}
+
+.catalyst-pill.insider {
+  border-color: #82c3a2;
+  background: #f1faf5;
+  color: #115338;
+}
+
+.catalyst-pill.insider.active {
+  background: #126142;
+  border-color: #126142;
+  color: #ffffff;
+}
+
+.catalyst-pill b {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(19, 93, 73, 0.12);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.catalyst-pill.active b {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.catalyst-item,
+.gi-header,
+.gi-section,
+.cloud-temperature-research .ctr-section {
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+/* 7. Pre-Market Briefing Focus Trio & Insider Buy Cards */
+.gi-focus-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1180px) {
+  .gi-focus-trio {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gi-focus-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #fafcfb;
+  border: 1px solid #cfddd6;
+}
+
+.gi-focus-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e3ebe7;
+}
+
+.gi-focus-symbol {
+  display: inline-block;
+  padding: 2px 9px;
+  margin-right: 8px;
+  border-radius: 6px;
+  background: #142820;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: 0.03em;
+}
+
+.gi-focus-card-head strong {
+  font-size: 18px;
+  color: var(--ui-title);
+}
+
+.gi-focus-card-head small {
+  display: block;
+  margin-top: 4px;
+  color: var(--ui-muted);
+  font-size: 13px;
+}
+
+.gi-focus-price-col {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.gi-focus-price-col b {
+  font-size: 20px;
+  color: var(--ui-title);
+}
+
+.gi-focus-events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gi-focus-events li {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #e1e9e5;
+}
+
+.gi-focus-events li time {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #edf4f0;
+  color: var(--ui-accent);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.gi-focus-events li strong {
+  font-size: 14.5px;
+  color: var(--ui-title);
+}
+
+.gi-focus-events li p {
+  margin: 5px 0 6px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ui-body);
+}
+
+.gi-focus-events li a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.gi-focus-foot {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.gi-focus-foot .gi-btn {
+  flex: 1;
+  justify-content: center;
+  padding: 7px 10px;
+  font-size: 13.5px;
+}
+
+.gi-insider-card {
+  background: linear-gradient(180deg, #f5fcf8 0%, #ffffff 60%);
+  border-color: #8ac7a7;
+  border-left-color: #136f48;
+}

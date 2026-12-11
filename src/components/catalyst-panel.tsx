@@ -54,31 +54,47 @@ function CatalystItem({ event, alert, onOpen }: { event: CatalystEvent; alert: b
 
 type Activity = 'recent' | 'alerts' | 'scheduled' | 'all';
 
-export default function CatalystPanel({ scan, today, onOpenEvent, onOpenPushSettings }: {
+export default function CatalystPanel({ scan, today, onOpenEvent, initialKind, initialKeyword }: {
   scan: ReturnType<typeof useCatalystScanner>;
   today: string;
   onOpenEvent: (event: CatalystEvent) => void;
   onOpenPushSettings?: () => void;
+  initialKind?: string;
+  initialKeyword?: string;
 }) {
   const { snapshot, loading, refreshing, error, fallback, refresh } = scan;
-  const [keyword, setKeyword] = useState('');
-  const [kind, setKind] = useState<'all' | CatalystEvent['kind']>('all');
-  const [activity, setActivity] = useState<Activity>('recent');
+  const validInitialKind = (initialKind && Object.hasOwn(CATALYST_KIND_LABELS, initialKind) ? initialKind : 'all') as 'all' | CatalystEvent['kind'];
+  const [keyword, setKeyword] = useState(initialKeyword || '');
+  const [kind, setKind] = useState<'all' | CatalystEvent['kind']>(validInitialKind);
+  const [activity, setActivity] = useState<Activity>(validInitialKind === 'insider' || initialKeyword ? 'all' : 'recent');
   const [minimum, setMinimum] = useState('1');
+
   const { events, sources, changes } = snapshot;
   const alertCount = countCatalystAlerts(events, today);
+  const insiderCount = events.filter(e => e.kind === 'insider').length;
+  const focusCounts = {
+    ANT: events.filter(e => e.tickers.includes('ANT')).length,
+    SPCX: events.filter(e => e.tickers.includes('SPCX')).length,
+    TSLA: events.filter(e => e.tickers.includes('TSLA')).length,
+  };
   const sourceErrors = sources.filter(source => source.status === 'error').length;
   const sourceUnchecked = sources.filter(source => source.status === 'never').length;
   const next14 = addCalendarDays(today, 14);
-  const prior14 = addCalendarDays(today, -14);
+  const prior21 = addCalendarDays(today, -21);
   const query = keyword.trim().toLowerCase();
+
+  const applyQuickPreset = (preset: { nextKind?: 'all' | CatalystEvent['kind']; nextKeyword?: string; nextActivity?: Activity }) => {
+    if (preset.nextKind !== undefined) setKind(preset.nextKind);
+    if (preset.nextKeyword !== undefined) setKeyword(preset.nextKeyword);
+    if (preset.nextActivity !== undefined) setActivity(preset.nextActivity);
+  };
 
   const visible = events.filter(event => {
     if (kind !== 'all' && event.kind !== kind) return false;
     if (event.stars < Number(minimum)) return false;
     if (activity === 'alerts' && !isCatalystAlert(event, today)) return false;
     if (activity === 'scheduled' && (event.state !== 'scheduled' || event.date < today || event.date > next14)) return false;
-    if (activity === 'recent' && (event.date < prior14 || event.date > next14)) return false;
+    if (activity === 'recent' && (event.date < prior21 || event.date > next14)) return false;
     return !query || [event.title, event.status, event.summary, ...event.tickers, event.thread].join(' ').toLowerCase().includes(query);
   }).sort((left, right) => {
     const rank = (event: CatalystEvent) => event.state === 'scheduled' && event.date >= today ? 0 : isCatalystAlert(event, today) ? 1 : 2;
@@ -94,26 +110,62 @@ export default function CatalystPanel({ scan, today, onOpenEvent, onOpenPushSett
   return <section className="catalyst-panel" aria-labelledby="catalyst-title">
     <header className="catalyst-heading">
       <div>
-        <h2 id="catalyst-title">事件扫描与预警</h2>
-        <p>追踪美国国会听证、法案流程、BIS 芯片规则和重点企业 SEC 披露，点击事件可进入日历研读。</p>
+        <h2 id="catalyst-title">重要事件扫描与高管增持监测</h2>
+        <p>实时追踪 ANT / SPCX / TSLA 等重点美股重大 SEC 披露、高管真金白银增持（仅 Code P 公开市场买入，已剔除一切减持）、国会听证与联邦监管规则。</p>
       </div>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        {onOpenPushSettings && (
-          <button type="button" className="catalyst-scan-button" onClick={onOpenPushSettings}>
-            Google Chat / 微信推送配置
-          </button>
-        )}
         <button type="button" className="catalyst-scan-button" disabled={loading || refreshing} onClick={() => void refresh()}>
           <RefreshCw size={17} aria-hidden="true" className={refreshing ? 'is-scanning' : undefined} />
-          {refreshing ? '扫描官方来源中…' : '立即扫描'}
+          {refreshing ? '扫描官方来源中…' : '立即刷新扫描'}
         </button>
       </div>
     </header>
     <div className="catalyst-activity" aria-label="扫描概况" aria-live="polite">
       <span><strong>{alertCount}</strong> 项重点预警</span>
+      <span><strong>{insiderCount}</strong> 笔高管公开市场增持 (Code P)</span>
       <span>美东日期 <strong>{today}</strong></span>
       <span>{fallback ? '存档核验' : '最近扫描'} <strong>{updateTime(snapshot.updatedAt)}</strong></span>
-      <span>{sources.length ? `${sources.length - sourceErrors - sourceUnchecked}/${sources.length} 来源可用` : '来源状态待更新'}</span>
+      <span>{sources.length ? `${sources.length - sourceErrors - sourceUnchecked}/${sources.length} 官方源可用` : '来源状态待更新'}</span>
+    </div>
+    <div className="catalyst-quick-pills" role="group" aria-label="快捷主题筛选">
+      <button
+        type="button"
+        className={`catalyst-pill ${kind === 'all' && !keyword && activity === 'recent' ? 'active' : ''}`}
+        onClick={() => applyQuickPreset({ nextKind: 'all', nextKeyword: '', nextActivity: 'recent' })}
+      >
+        近期重点窗口
+      </button>
+      <button
+        type="button"
+        className={`catalyst-pill insider ${kind === 'insider' ? 'active' : ''}`}
+        onClick={() => applyQuickPreset({ nextKind: 'insider', nextKeyword: '', nextActivity: 'all' })}
+      >
+        高管真金白银增持 · Code P <b>{insiderCount}</b>
+      </button>
+      {(['ANT', 'SPCX', 'TSLA'] as const).map(tk => (
+        <button
+          key={tk}
+          type="button"
+          className={`catalyst-pill focus ${keyword.toUpperCase() === tk ? 'active' : ''}`}
+          onClick={() => applyQuickPreset({ nextKind: 'all', nextKeyword: keyword.toUpperCase() === tk ? '' : tk, nextActivity: 'all' })}
+        >
+          {tk} 专项监测 <b>{focusCounts[tk]}</b>
+        </button>
+      ))}
+      <button
+        type="button"
+        className={`catalyst-pill ${kind === 'filing' && !keyword ? 'active' : ''}`}
+        onClick={() => applyQuickPreset({ nextKind: 'filing', nextKeyword: '', nextActivity: 'all' })}
+      >
+        SEC 8-K / 13G 重大披露
+      </button>
+      <button
+        type="button"
+        className={`catalyst-pill ${kind === 'rule' && !keyword ? 'active' : ''}`}
+        onClick={() => applyQuickPreset({ nextKind: 'rule', nextKeyword: '', nextActivity: 'all' })}
+      >
+        BIS / FAA / NHTSA 监管
+      </button>
     </div>
     {loading && <p className="catalyst-feedback" role="status">正在读取最新扫描记录。</p>}
     {(error || sourceErrors > 0 || fallback) && <p className="catalyst-feedback catalyst-feedback-warning" role="status">
@@ -125,23 +177,23 @@ export default function CatalystPanel({ scan, today, onOpenEvent, onOpenPushSett
     <div className="catalyst-workspace">
       <section className="catalyst-main" aria-label="事件追踪">
         <div className="catalyst-filter-bar">
-          <label className="catalyst-search"><Search size={17} aria-hidden="true" /><input aria-label="搜索催化事件" placeholder="搜索名称、票号或代码" value={keyword} onChange={event => setKeyword(event.target.value)} /></label>
+          <label className="catalyst-search"><Search size={17} aria-hidden="true" /><input aria-label="搜索催化事件" placeholder="搜索名称、高管姓名或股票代码 (如 ANT / SPCX / TSLA)" value={keyword} onChange={event => setKeyword(event.target.value)} /></label>
           <select aria-label="扫描事件类型" value={kind} onChange={event => setKind(event.target.value as typeof kind)}>
             <option value="all">全部类型</option>
             {Object.entries(CATALYST_KIND_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
           </select>
           <select aria-label="扫描事件范围" value={activity} onChange={event => setActivity(event.target.value as Activity)}>
-            <option value="recent">前后 14 天</option>
+            <option value="recent">近 21 天至未来 14 天</option>
             <option value="alerts">重点预警</option>
             <option value="scheduled">未来 14 天排期</option>
-            <option value="all">全部记录</option>
+            <option value="all">全部收录记录 (近75天)</option>
           </select>
           <select aria-label="扫描事件最低星级" value={minimum} onChange={event => setMinimum(event.target.value)}>
             <option value="1">全部星级</option><option value="4">4 星以上</option><option value="5">仅 5 星</option>
           </select>
         </div>
         <p className="catalyst-count">{visible.length} 项已收录事件</p>
-        {!visible.length && !loading && <p className="catalyst-feedback">此范围暂无符合条件的已收录事件，可调整筛选或重新扫描。</p>}
+        {!visible.length && !loading && <p className="catalyst-feedback">此范围暂无符合条件的已收录事件，可点击上方「全部收录记录」或重置筛选。</p>}
         <div className="catalyst-events">
           {visible.map(event => <CatalystItem key={event.id} event={event} alert={isCatalystAlert(event, today)} onOpen={() => onOpenEvent(event)} />)}
         </div>

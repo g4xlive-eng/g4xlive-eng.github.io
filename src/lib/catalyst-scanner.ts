@@ -7,11 +7,14 @@ import type { ImportanceStars } from './event-priority';
 import type { SyncedCalendarEvent } from './official-sync';
 
 export const CATALYST_KIND_LABELS = {
-  hearing: '国会听证',
+  insider: '高管增持',
   filing: 'SEC 披露',
+  hearing: '国会听证',
   bill: '法案进展',
   rule: '监管规则',
 } as const;
+
+export const FOCUS_WATCH_TICKERS = ['ANT', 'SPCX', 'TSLA'] as const;
 
 export interface CatalystEvidence { name: string; url: string }
 
@@ -70,10 +73,16 @@ function isDate(value: string): boolean {
 }
 
 export function isCatalystAlert(event: CatalystEvent, today: string): boolean {
-  return event.stars >= 4 && (
+  if (event.stars < 4) return false;
+  if (event.kind === 'insider') {
+    return event.date <= today && event.date >= addCalendarDays(today, -30);
+  }
+  const hasFocus = event.tickers.some(t => (FOCUS_WATCH_TICKERS as readonly string[]).includes(t));
+  const lookbackDays = hasFocus ? -21 : -14;
+  return (
     (event.state === 'scheduled' && event.date >= today && event.date <= addCalendarDays(today, 7)) ||
     ((event.state === 'watch' || (event.state === 'published' && event.followUp === true)) &&
-      event.date <= today && event.date >= addCalendarDays(today, -14))
+      event.date <= today && event.date >= addCalendarDays(today, lookbackDays))
   );
 }
 
@@ -94,7 +103,7 @@ export function toCatalystCalendarEvent(event: CatalystEvent): SyncedCalendarEve
     ({ start, end, title, description, checks });
   return {
     id, title, date, time: confirmedTime(event), symbols: tickers, certainty: 'official',
-    category: event.kind === 'filing' ? 'corporate' : 'macro',
+    category: (event.kind === 'filing' || event.kind === 'insider') ? 'corporate' : 'macro',
     impact: stars >= 4 ? 'high' : stars >= 3 ? 'medium' : 'low', importance: stars,
     ruleId: `catalyst-${event.kind}`,
     source: { name: sources[0]?.name || '近期催化扫描', url: sources[0]?.url || '', verifiedAt: event.verifiedAt?.slice(0, 10) || '' },

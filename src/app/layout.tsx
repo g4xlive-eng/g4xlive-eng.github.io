@@ -8,6 +8,10 @@ import './light-workspace.css';
 import './wide-calendar.css';
 import './corporate-monitor.css';
 import './semantic-theme.css';
-export const metadata: Metadata = { title: 'ICMF · 事件、温度与复盘工作台', description: '在线查看事件日历、资产温度研究与事件后证据复盘。' };
+import './desktop-polish.css';
+export const metadata: Metadata = {
+  title: 'ICMF · 美股重点事件、高管增持与常规盘温度投研台',
+  description: '聚焦美股核心标的（ANT / SPCX / TSLA 等）重大事件监测、SEC Form 4 高管公开市场增持、FRED 宏观实值与常规盘五因子温度研究。',
+};
 export default function RootLayout({ children }: Readonly<{children: React.ReactNode}>) { return <html lang="zh-CN" data-reading-size="large"><body>{children}</body></html>; }
 

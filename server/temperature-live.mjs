@@ -92,7 +92,7 @@ export function yahooSymbolFor(ticker) {
   return ticker.replaceAll('.', '-');
 }
 
-export function parseYahooChartRegularPoints(chartResult, { includeIntraday = false, now = new Date(), enforceUsCalendar = true } = {}) {
+export function parseYahooChartRegularPoints(chartResult, { includeIntraday = false, now = new Date(), enforceUsCalendar = true, minOpenMinutes = 570 } = {}) {
   if (!chartResult) return [];
   const timestamps = chartResult.timestamp || [];
   const quote = chartResult.indicators?.quote?.[0] || {};
@@ -107,7 +107,7 @@ export function parseYahooChartRegularPoints(chartResult, { includeIntraday = fa
     if (typeof ts !== 'number' || !Number.isFinite(ts) || ts * 1000 > now.getTime()) continue;
     const ny = nyParts(new Date(ts * 1000));
     const closeMin = EARLY_CLOSES.has(ny.dateKey) ? 780 : 960;
-    if (enforceUsCalendar && (ny.minutes < 570 || ny.minutes > closeMin + 5)) continue;
+    if (enforceUsCalendar && (ny.minutes < minOpenMinutes || ny.minutes > closeMin + 15)) continue;
     const vol = volumes[i];
     raw.push({
       date: ny.dateKey,
@@ -122,7 +122,7 @@ export function parseYahooChartRegularPoints(chartResult, { includeIntraday = fa
       typeof metaTime === 'number' && Number.isFinite(metaTime) && metaTime * 1000 <= now.getTime()) {
     const ny = nyParts(new Date(metaTime * 1000));
     const closeMin = EARLY_CLOSES.has(ny.dateKey) ? 780 : 960;
-    const okRegular = !enforceUsCalendar || (isUsTradingDate(ny.dateKey) !== false && ny.minutes >= 570 && ny.minutes <= closeMin + 5);
+    const okRegular = !enforceUsCalendar || (isUsTradingDate(ny.dateKey) !== false && ny.minutes >= minOpenMinutes && ny.minutes <= closeMin + 20);
     if (okRegular) {
       const vol = chartResult.meta?.regularMarketVolume;
       const mp = {
@@ -346,6 +346,7 @@ async function fetchYahooTickerPoints(ticker, assetType, { fetchImpl = fetch, no
   const symbol = yahooSymbolFor(ticker);
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=3mo&interval=1d`;
   const enforceUsCalendar = assetType === '股票' || assetType === 'ETF' || ['.SPX', '.VIX', '.SOX'].includes(ticker);
+  const minOpenMinutes = ticker === '.VIX' ? 180 : 570;
   let lastErr = 'Yahoo Chart 请求失败';
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
@@ -359,7 +360,7 @@ async function fetchYahooTickerPoints(ticker, assetType, { fetchImpl = fetch, no
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
       const chart = json?.chart?.result?.[0];
-      const points = parseYahooChartRegularPoints(chart, { includeIntraday, now, enforceUsCalendar });
+      const points = parseYahooChartRegularPoints(chart, { includeIntraday, now, enforceUsCalendar, minOpenMinutes });
       if (!points.length) throw new Error('无有效常规盘日线');
       return points;
     } catch (err) {
@@ -388,7 +389,8 @@ export function extractSignificantTemperatureMovers(snapshot, limit = 12) {
     .map(s => {
       const delta = s.previousTemperature != null ? s.temperature - s.previousTemperature : 0;
       const dayMove = s.dayReturn ?? 0;
-      const significance = Math.abs(delta) * 1.4 + Math.abs(dayMove) * 1.8 + (s.stage === '过热' || s.stage === '融冰' ? 6 : 0);
+      const focusBoost = ['ANT', 'SPCX', 'TSLA'].includes(s.ticker) ? 8 : 0;
+      const significance = Math.abs(delta) * 1.4 + Math.abs(dayMove) * 1.8 + (s.stage === '过热' || s.stage === '融冰' ? 6 : 0) + focusBoost;
       return {
         ticker: s.ticker,
         name: s.name,
@@ -406,25 +408,99 @@ export function extractSignificantTemperatureMovers(snapshot, limit = 12) {
         significance,
       };
     })
-    .filter(m => Math.abs(m.delta ?? 0) >= 5 || Math.abs(m.dayReturn ?? 0) >= 3 || m.temperature >= 82 || m.temperature <= 28)
+    .filter(m => ['ANT', 'SPCX', 'TSLA'].includes(m.ticker) || Math.abs(m.delta ?? 0) >= 5 || Math.abs(m.dayReturn ?? 0) >= 3 || m.temperature >= 82 || m.temperature <= 28)
     .sort((a, b) => b.significance - a.significance)
     .slice(0, limit);
 }
 
+function buildFocusStockSeed(ticker, name, sectorId, sectorName) {
+  const emptyDim = (note) => ({
+    state: '待分析',
+    confidence: '中',
+    evidence: [note],
+    source: ['SEC EDGAR 官方披露与常规盘行情'],
+    asOf: '2026-12-10',
+    methodology: '系统分析',
+  });
+  return {
+    ticker,
+    name,
+    sectorId,
+    sectorName,
+    assetType: '股票',
+    scanScope: 'active',
+    holding: false,
+    favorite: true,
+    priority: 1,
+    asOf: '2026-12-10',
+    price: 0,
+    dayReturn: null,
+    weekReturn: null,
+    monthReturn: null,
+    relativeWeek: null,
+    volumeRatio: null,
+    above20DayAverage: null,
+    temperature: null,
+    previousTemperature: null,
+    previousWeekReturn: null,
+    direction: 'flat',
+    stage: '降温',
+    confidence: '中',
+    reasons: ['等待常规盘日线同步'],
+    riskGate: 'yellow',
+    riskVerification: 'pending',
+    riskReasons: ['重点关注标的：结合 SEC 8-K、Form 4 高管增持与锁定期条款独立核验风险。'],
+    analysis: {
+      fundamentals: emptyDim('以 SEC 正式招股书 / 10-Q / 8-K 披露的企业营收、现金流与算力/研发资本开支为准。'),
+      expectations: emptyDim('价格隐含预期由常规盘相对强弱代理，不编造一致预期。'),
+      crowding: emptyDim('结合上市流通盘比例、成交量比与锁定期节点核验拥挤度。'),
+      relativeStrength: emptyDim('按常规盘五日相对 SPY 表现计算。'),
+      eventResponse: emptyDim('结合最新 SEC 8-K 与高管公开市场增持 (Form 4 Code P) 观察事件后T+1/T+3反馈。'),
+      priceReward: emptyDim('温度描述当前价格冷热状态，不替代估值赔率计算。'),
+    },
+  };
+}
+
+function ensureFocusStocks(snapshot) {
+  const stocks = [...(snapshot.stocks || [])];
+  if (!stocks.some(s => s.ticker === 'ANT')) {
+    stocks.unshift(buildFocusStockSeed('ANT', 'Anthropic', 'software', '软件与云计算'));
+  }
+  const normalized = stocks.map(s => {
+    const { priceLevelEvidence: _ple, ...cleanStock } = s;
+    if (cleanStock.ticker === 'ANT') {
+      return { ...cleanStock, name: 'Anthropic', sectorId: 'software', sectorName: '软件与云计算', scanScope: 'active', favorite: true, priority: 1 };
+    }
+    if (cleanStock.ticker === 'SPCX') {
+      return { ...cleanStock, name: 'SpaceX', sectorId: 'ai-infra', sectorName: 'AI 基础设施与电力', scanScope: 'active', favorite: true, priority: 1 };
+    }
+    if (cleanStock.ticker === 'TSLA') {
+      return { ...cleanStock, name: '特斯拉', scanScope: 'active', favorite: true, priority: 1 };
+    }
+    return cleanStock;
+  });
+  const { priceLevelBenchmarkEvidence: _plbe, ...restSnapshot } = snapshot;
+  return {
+    ...restSnapshot,
+    inventoryTotal: Math.max(restSnapshot.inventoryTotal || normalized.length, normalized.length),
+    stocks: normalized,
+  };
+}
+
 export function createLiveTemperatureEngine({ baselinePath, initialBaseline = null } = {}) {
-  let memorySnapshot = initialBaseline;
+  let memorySnapshot = initialBaseline ? ensureFocusStocks(initialBaseline) : null;
   let inFlight = null;
 
   async function loadBaseline() {
-    if (initialBaseline) return structuredClone(initialBaseline);
+    if (initialBaseline) return ensureFocusStocks(structuredClone(initialBaseline));
     const raw = await readFile(baselinePath, 'utf8');
-    return JSON.parse(raw);
+    return ensureFocusStocks(JSON.parse(raw));
   }
 
   async function readSnapshot(env = {}) {
     if (env.DB) {
       const row = await env.DB.prepare('SELECT payload FROM icmf_temperature_snapshots WHERE id = ?').bind('latest').first();
-      if (row?.payload) return JSON.parse(row.payload);
+      if (row?.payload) return ensureFocusStocks(JSON.parse(row.payload));
     }
     if (memorySnapshot) return memorySnapshot;
     memorySnapshot = await loadBaseline();
@@ -432,12 +508,13 @@ export function createLiveTemperatureEngine({ baselinePath, initialBaseline = nu
   }
 
   async function saveSnapshot(env = {}, snapshot) {
-    memorySnapshot = snapshot;
+    const clean = ensureFocusStocks(snapshot);
+    memorySnapshot = clean;
     if (env.DB) {
       await env.DB.prepare(`
         INSERT INTO icmf_temperature_snapshots (id, payload, updated_at) VALUES ('latest', ?, ?)
         ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at
-      `).bind(JSON.stringify(snapshot), snapshot.generatedAt).run();
+      `).bind(JSON.stringify(clean), clean.generatedAt).run();
     }
   }
 
@@ -454,7 +531,7 @@ export function createLiveTemperatureEngine({ baselinePath, initialBaseline = nu
       const envTickers = ['SPY', 'QQQ', 'IWM', 'RSP'];
       const sectorBenchmarks = current.sectors.map(s => s.benchmark);
       const targetStocks = current.stocks.filter(s => {
-        if (scope === 'priority') return s.favorite || s.holding || s.priority === '高' || s.scanScope === 'reference';
+        if (scope === 'priority') return s.favorite || s.holding || s.priority === 1 || s.priority === '高' || s.scanScope === 'reference';
         if (scope === 'active') return s.scanScope === 'active' || s.scanScope === 'reference';
         return true;
       });
@@ -518,7 +595,7 @@ export function createLiveTemperatureEngine({ baselinePath, initialBaseline = nu
         return {
           ...stock,
           asOf,
-          price: pts.at(-1).close,
+          price: round(pts.at(-1).close, 2) ?? pts.at(-1).close,
           dayReturn: round(returnFor(pts, 1)),
           weekReturn: round(calc.week),
           monthReturn: round(calc.month),
@@ -625,9 +702,10 @@ export function createLiveTemperatureEngine({ baselinePath, initialBaseline = nu
         envHistPoints.push({ date: dt, score: dayScores.length ? round(avg(dayScores), 0) : null });
       }
 
-      const nextSnapshot = {
+      const nextSnapshot = ensureFocusStocks({
         ...current,
         scoringVersion: SCORING_VERSION,
+        inventoryTotal: nextStocks.length,
         generatedAt: now.toISOString(),
         analysisAsOf: envAsOf,
         isIntraday: includeIntraday && getRegularSessionContext(now).isOpen,
@@ -656,9 +734,9 @@ export function createLiveTemperatureEngine({ baselinePath, initialBaseline = nu
         failures,
         cloudPublication: {
           publishedAt: now.toISOString(),
-          notice: `Google Cloud 服务端已直连常规盘日线重算（更新范围：${scope === 'all' ? '全部 292 项资产' : scope}，成功 ${tickersToFetch.length - failures.length}/${tickersToFetch.length}）。`,
+          notice: `云端服务端已直连常规盘日线重算（更新范围：${scope === 'all' ? `全部 ${nextStocks.length} 项资产` : scope}，成功 ${tickersToFetch.length - failures.length}/${tickersToFetch.length}）。`,
         },
-      };
+      });
 
       await saveSnapshot(env, nextSnapshot);
       return nextSnapshot;

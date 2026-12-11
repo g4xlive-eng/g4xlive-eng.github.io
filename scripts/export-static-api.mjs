@@ -40,17 +40,21 @@ try {
   });
 
   if (!skipLiveTemp) {
-    console.log('Syncing all 292 US stocks regular-session temperatures...');
+    console.log('Syncing all US stocks regular-session temperatures (incl. ANT, SPCX, TSLA & .VIX)...');
     await temperatureEngine.refresh(env, { scope: 'all' }).catch(err => {
       console.warn('Temperature refresh warning (retaining existing snapshot):', err.message);
     });
   }
 
-  console.log('Running official schedules, SEC/Congress/BIS catalysts, FRED macro & alert patrol...');
+  const forceScan = args.has('--force');
+  console.log(`Running official schedules, SEC/Congress/BIS/FAA/NHTSA catalysts, Form 4 Code-P insider buys, FRED macro & alert patrol (force=${forceScan})...`);
   const patrolReport = await alertService.runPatrol(env, {
-    force: false,
+    force: forceScan,
     refreshTemperature: false,
   });
+
+  // Always regenerate today's Pre-Market Briefing so static export reflects the latest focusWatchlist & insiderBuys
+  await alertService.generateBriefing(env);
 
   if (pushBriefingNow) {
     console.log('Pushing daily Pre-Market Briefing to configured channels...');
