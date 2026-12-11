@@ -1,33 +1,23 @@
-/* Institutional Fintech Importance Badges — Clean micro-accents without garish pastel fills */
+/* Theme-adaptive low-glare Importance Badges — respects Charcoal, Warm Paper, and Soft Mist */
 .importance-5 {
-  --importance-ink: #be123c;
-  --importance-tint: #fff1f2;
-  --importance-box: #ffe4e6;
-  --importance-border: #fecdd3;
+  --importance-ink: var(--imp-5-ink, #a84e54);
+  --importance-tint: var(--imp-5-bg, rgba(168, 78, 84, 0.1));
+  --importance-box: var(--imp-5-bg, rgba(168, 78, 84, 0.12));
+  --importance-border: var(--imp-5-line, rgba(168, 78, 84, 0.26));
 }
 .importance-4 {
-  --importance-ink: #1d4ed8;
-  --importance-tint: #eff6ff;
-  --importance-box: #dbeafe;
-  --importance-border: #bfdbfe;
+  --importance-ink: var(--imp-4-ink, #3f6690);
+  --importance-tint: var(--imp-4-bg, rgba(63, 102, 144, 0.1));
+  --importance-box: var(--imp-4-bg, rgba(63, 102, 144, 0.12));
+  --importance-border: var(--imp-4-line, rgba(63, 102, 144, 0.25));
 }
-.importance-3 {
-  --importance-ink: #334155;
-  --importance-tint: #f8fafc;
-  --importance-box: #f1f5f9;
-  --importance-border: #cbd5e1;
-}
-.importance-2 {
-  --importance-ink: #475569;
-  --importance-tint: #f8fafc;
-  --importance-box: #f1f5f9;
-  --importance-border: #e2e8f0;
-}
+.importance-3,
+.importance-2,
 .importance-1 {
-  --importance-ink: #64748b;
-  --importance-tint: #f8fafc;
-  --importance-box: #f8fafc;
-  --importance-border: #e2e8f0;
+  --importance-ink: var(--ui-muted, #6c788c);
+  --importance-tint: var(--ui-inner, rgba(120, 130, 145, 0.1));
+  --importance-box: var(--ui-inner, rgba(120, 130, 145, 0.12));
+  --importance-border: var(--ui-line, rgba(120, 130, 145, 0.22));
 }
 
 .importance-score {
@@ -36,28 +26,28 @@
   align-self: flex-start;
   width: max-content;
   max-width: 100%;
-  gap: 6px;
+  gap: 5px;
   padding: 2px 8px;
   border: 1px solid var(--importance-border);
-  border-radius: 6px;
+  border-radius: 5px;
   background: var(--importance-box);
   color: var(--importance-ink);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   line-height: 1.35;
-  font-size: 12.5px;
-  font-weight: 650;
+  font-size: 12px;
+  font-weight: 600;
 }
 .importance-score .importance-icons {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  color: #94a3b8;
+  color: var(--ui-star-empty, #7e8899);
 }
 .importance-score .importance-icons svg {
   display: block;
-  width: 14px;
-  height: 14px;
+  width: 13.5px;
+  height: 13.5px;
   stroke-width: 1.8;
 }
 .importance-score .importance-icons svg.filled {
@@ -66,7 +56,7 @@
 .importance-score .importance-numeric,
 .importance-score .importance-fraction {
   color: var(--importance-ink);
-  font-weight: 700;
+  font-weight: 650;
 }
 .importance-score .importance-label {
   display: inline-block;
@@ -74,20 +64,19 @@
   background: transparent;
   padding: 0;
   font-size: 0.9em;
-  font-weight: 600;
+  font-weight: 560;
 }
 .importance-score.is-compact-score {
   gap: 4px;
-  padding: 2px 7px;
+  padding: 1px 7px;
 }
 .importance-score.is-compact-score .importance-label {
   padding: 0;
   background: transparent;
   font-size: inherit;
-  font-weight: 600;
 }
 .app-shell .event-priority .importance-score {
-  font-size: 13px;
+  font-size: 12.5px;
 }
 .app-shell .company-dual-stars {
   display: inline-flex;
@@ -105,27 +94,27 @@
   background: var(--importance-box);
   color: var(--importance-ink);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .app-shell .company-impact-pair .importance-score {
-  font-size: 13.5px;
+  font-size: 13px;
   gap: 6px;
   flex-wrap: wrap;
 }
 .app-shell .company-impact-pair .importance-score .importance-label {
-  font-size: 12.5px;
+  font-size: 12px;
 }
 .app-shell .company-event-evidence .company-research-level {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  color: var(--ui-body, #334155);
-  font-size: 13.5px;
+  color: var(--ui-body);
+  font-size: 13px;
   margin: 8px 0 14px;
 }
 .app-shell .company-research-level > small {
-  color: var(--ui-muted, #64748b);
+  color: var(--ui-muted);
   font-size: inherit;
 }
 .b-research-shell .agenda-row.importance-level .event-line strong,
@@ -135,29 +124,9 @@
 .cloud-event-review .cer-event-heading.importance-level h2,
 .cloud-event-review .cer-saved-records button.importance-level strong,
 .app-shell.b-research-shell .event-detail .detail-body.importance-level > #drawer-event-title {
-  color: var(--ui-title, #0f172a);
+  color: var(--ui-title);
 }
 .cloud-event-review .cer-event-picker select.importance-level {
-  color: var(--ui-title, #0f172a);
+  color: var(--ui-title);
   font-weight: 600;
-}
-.b-research-shell {
-  --ui-muted: #64748b;
-  --muted: #64748b;
-  --ui-star-empty: #94a3b8;
-}
-.cloud-temperature-research {
-  --ctr-muted: #64748b;
-}
-.cloud-event-review {
-  --cer-muted: #64748b;
-}
-.cloud-temperature-research svg text {
-  fill: #64748b;
-}
-.cloud-temperature-research button:disabled,
-.cloud-event-review button:disabled {
-  opacity: 0.65;
-  color: #64748b;
-  background: #f1f5f9;
 }

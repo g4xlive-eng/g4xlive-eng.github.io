@@ -198,7 +198,7 @@ export default function CalendarApp() {
         <span className="ft-legend-item"><i className="ft-legend-bar s5"/>5★ 核心窗口</span>
         <span className="ft-legend-item"><i className="ft-legend-bar s4"/>4★ 重点催化</span>
         <span className="ft-legend-item"><i className="ft-legend-bar s3"/>常规日程</span>
-        <span className="ft-legend-hint">浅灰底为已发生日期 · 蓝顶标为美东今日 ({today}) · 纯白底为未来待发生排期</span>
+        <span className="ft-legend-hint">柔和沉底格为已发生日期 · 顶标高亮为美东今日 ({today}) · 主面板格为未来待发生排期（右上角可随时切换深炭 / 暖纸 / 雾灰护眼色）</span>
       </div>
     </>:
     <section className="calendar-alternate-view panel">
