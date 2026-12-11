@@ -1371,23 +1371,97 @@ body,
   color: var(--ui-title);
 }
 
-.app-shell.b-research-shell .sidebar.mobile-open,
-.event-modal.panel {
+html[data-theme] .app-shell .sidebar.mobile-open,
+html[data-theme] .app-shell .event-modal.panel {
   background: var(--ui-surface) !important;
   border-color: var(--ui-line-strong) !important;
   color: var(--ui-body) !important;
 }
 
+/* Reader Category Badges & Urgency Pills (no bright white pills in dark/paper mode) */
+html[data-theme] .app-shell .badge {
+  background: var(--ui-inner);
+  border: 1px solid var(--ui-line-strong);
+  color: var(--ui-body);
+}
+html[data-theme] .app-shell .badge.green {
+  background: var(--ft-insider-bg);
+  border-color: var(--ft-insider-line);
+  color: var(--ft-insider-ink);
+}
+html[data-theme] .app-shell .badge.blue {
+  background: var(--imp-4-bg);
+  border-color: var(--imp-4-line);
+  color: var(--imp-4-ink);
+}
+html[data-theme] .app-shell .badge.amber,
+html[data-theme] .app-shell .badge.pink {
+  background: var(--imp-5-bg);
+  border-color: var(--imp-5-line);
+  color: var(--imp-5-ink);
+}
+html[data-theme] .app-shell .badge.violet {
+  background: var(--ui-inner);
+  border-color: var(--ui-line-strong);
+  color: var(--ui-derivatives);
+}
+
+html[data-theme] .app-shell .urgency-label {
+  background: var(--ui-inner);
+  border: 1px solid var(--ui-line);
+  color: var(--ui-muted);
+  border-radius: 6px;
+  padding: 2px 9px;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+html[data-theme] .app-shell .urgency-label.urgent {
+  background: var(--imp-5-bg);
+  border-color: var(--imp-5-line);
+  color: var(--imp-5-ink);
+}
+html[data-theme] .app-shell .urgency-label.near {
+  background: var(--imp-4-bg);
+  border-color: var(--imp-4-line);
+  color: var(--imp-4-ink);
+}
+html[data-theme] .app-shell .urgency-track {
+  background: var(--ui-inner);
+}
+html[data-theme] .app-shell .urgency-track > span {
+  background: var(--ui-accent);
+}
+html[data-theme] .app-shell .urgency-track.urgent > span {
+  background: var(--ft-dot-s5);
+}
+html[data-theme] .app-shell .urgency-value,
+html[data-theme] .app-shell .priority-field-label {
+  color: var(--ui-body);
+}
+
+html[data-theme] .app-shell :is(.agenda-row, .selected-day-event) {
+  background: var(--ui-surface);
+  border-color: var(--ui-line);
+  color: var(--ui-body);
+}
+html[data-theme] .app-shell :is(.agenda-row, .selected-day-event):hover {
+  background: var(--ui-surface-hover);
+}
+html[data-theme] .app-shell .agenda-date {
+  background: var(--ui-inner);
+  color: var(--ui-title);
+}
+
 /* ==========================================================================
    6. Upcoming vs. Occurred Horizontal Timeline Divider & Zone Headers
    ========================================================================== */
-.catalyst-zone {
+html[data-theme] .app-shell .catalyst-zone {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.catalyst-zone-header {
+html[data-theme] .app-shell .catalyst-zone-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1397,38 +1471,38 @@ body,
   font-size: 13.5px;
 }
 
-.upcoming-zone .catalyst-zone-header {
+html[data-theme] .app-shell .upcoming-zone .catalyst-zone-header {
   background: var(--ui-accent-soft);
   border: 1px solid var(--imp-4-line);
   color: var(--ui-title);
 }
 
-.occurred-zone .catalyst-zone-header {
+html[data-theme] .app-shell .occurred-zone .catalyst-zone-header {
   background: var(--ui-inner);
   border: 1px solid var(--ui-line);
   color: var(--ui-body);
 }
 
-.catalyst-zone-header strong {
+html[data-theme] .app-shell .catalyst-zone-header strong {
   font-weight: 700;
 }
 
-.catalyst-zone-header small {
+html[data-theme] .app-shell .catalyst-zone-header small {
   color: var(--ui-muted);
   font-size: 12px;
   margin-left: auto;
 }
 
-.catalyst-zone-dot {
+html[data-theme] .app-shell .catalyst-zone-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
 }
-.catalyst-zone-dot.upcoming { background: var(--ui-accent); }
-.catalyst-zone-dot.occurred { background: var(--ui-muted); }
+html[data-theme] .app-shell .catalyst-zone-dot.upcoming { background: var(--ui-accent); }
+html[data-theme] .app-shell .catalyst-zone-dot.occurred { background: var(--ui-muted); }
 
-.catalyst-timeline-divider {
+html[data-theme] .app-shell .catalyst-timeline-divider {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -1436,14 +1510,14 @@ body,
   padding: 4px 0;
 }
 
-.catalyst-timeline-divider .divider-line {
+html[data-theme] .app-shell .catalyst-timeline-divider .divider-line {
   flex: 1;
   height: 1.5px;
   background: linear-gradient(90deg, transparent 0%, var(--ui-accent) 50%, transparent 100%);
   opacity: 0.65;
 }
 
-.catalyst-timeline-divider .divider-badge {
+html[data-theme] .app-shell .catalyst-timeline-divider .divider-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1457,7 +1531,7 @@ body,
   text-align: center;
 }
 
-.catalyst-phase-pill {
+html[data-theme] .app-shell .catalyst-phase-pill {
   display: inline-flex;
   align-items: center;
   padding: 1px 8px;
@@ -1468,13 +1542,13 @@ body,
   white-space: nowrap;
 }
 
-.catalyst-phase-pill.upcoming {
+html[data-theme] .app-shell .catalyst-phase-pill.upcoming {
   background: var(--imp-4-bg);
   border: 1px solid var(--imp-4-line);
   color: var(--imp-4-ink);
 }
 
-.catalyst-phase-pill.occurred {
+html[data-theme] .app-shell .catalyst-phase-pill.occurred {
   background: var(--ui-inner);
   border: 1px solid var(--ui-line);
   color: var(--ui-muted);
@@ -1482,52 +1556,50 @@ body,
 
 /* ==========================================================================
    7. Full-Site Panel Adaptation (#catalysts, #briefing, #temperature, #companies, #review)
+      Scoped under html[data-theme] .app-shell so specificity beats all component CSS chunks
    ========================================================================== */
 
 /* Catalyst Scanner (#catalysts) */
-.catalyst-panel {
+html[data-theme] .app-shell .catalyst-panel {
   --catalyst-ink: var(--ui-title);
   --catalyst-secondary: var(--ui-muted);
   --catalyst-line: var(--ui-line);
+  color: var(--ui-body);
   font-size: 14.5px;
 }
 
-.app-shell .catalyst-heading h2 {
+html[data-theme] .app-shell .catalyst-heading h2 {
   font-size: 23px;
   font-weight: 750;
   color: var(--ui-title);
 }
 
-.catalyst-scan-button {
+html[data-theme] .app-shell .catalyst-scan-button {
   background: var(--ui-accent);
   border-color: var(--ui-accent);
   color: var(--ui-accent-contrast);
 }
 
-.catalyst-activity,
-.catalyst-feedback,
-.catalyst-aside,
-.catalyst-search,
-.app-shell .catalyst-filter-bar select {
+html[data-theme] .app-shell :is(.catalyst-activity, .catalyst-feedback, .catalyst-aside, .catalyst-search, .catalyst-filter-bar select) {
   background: var(--ui-surface);
   border-color: var(--ui-line);
   color: var(--ui-body);
 }
 
-.catalyst-feedback-warning {
+html[data-theme] .app-shell .catalyst-feedback-warning {
   background: var(--ui-inner);
   border-color: var(--ui-line-strong);
   color: var(--ui-body);
 }
 
-.catalyst-quick-pills {
+html[data-theme] .app-shell .catalyst-quick-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin: 10px 0 14px;
 }
 
-.catalyst-pill {
+html[data-theme] .app-shell .catalyst-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1541,77 +1613,75 @@ body,
   cursor: pointer;
 }
 
-.catalyst-pill:hover {
+html[data-theme] .app-shell .catalyst-pill:hover {
   border-color: var(--ui-accent);
   color: var(--ui-title);
 }
 
-.catalyst-pill.active {
+html[data-theme] .app-shell .catalyst-pill.active {
   background: var(--ui-accent);
   border-color: var(--ui-accent);
   color: var(--ui-accent-contrast);
 }
 
-.catalyst-pill.insider {
+html[data-theme] .app-shell .catalyst-pill.insider {
   background: var(--ft-insider-bg);
   border-color: var(--ft-insider-line);
   color: var(--ft-insider-ink);
 }
 
-.catalyst-pill.insider.active {
+html[data-theme] .app-shell .catalyst-pill.insider.active {
   background: var(--ft-insider-ink);
   border-color: var(--ft-insider-ink);
   color: var(--ui-accent-contrast);
 }
 
-.catalyst-pill b {
+html[data-theme] .app-shell .catalyst-pill b {
   padding: 0 6px;
   border-radius: 999px;
   background: rgba(128, 128, 128, 0.16);
   font-size: 11.5px;
 }
 
-.catalyst-item {
+html[data-theme] .app-shell .catalyst-item {
   border-radius: 10px;
   border: 1px solid var(--ui-line);
   background: var(--ui-surface);
   padding: 15px 18px;
 }
 
-.catalyst-item.is-upcoming {
+html[data-theme] .app-shell .catalyst-item.is-upcoming {
   background: var(--ui-surface-today);
   border-color: var(--imp-4-line);
 }
 
-.catalyst-item.kind-insider {
+html[data-theme] .app-shell .catalyst-item.kind-insider {
   border-color: var(--ft-insider-line);
 }
 
-.app-shell .catalyst-item-title h3 {
+html[data-theme] .app-shell .catalyst-item-title h3 {
   font-size: 17px;
   font-weight: 700;
   color: var(--ui-title);
 }
 
-.catalyst-status {
+html[data-theme] .app-shell .catalyst-status {
   background: var(--ui-inner);
   border-color: var(--ui-line);
   color: var(--ui-body);
 }
 
-.catalyst-item-footer,
-.catalyst-change-list li + li,
-.catalyst-source-list li + li {
+html[data-theme] .app-shell :is(.catalyst-item-footer, .catalyst-change-list li + li, .catalyst-source-list li + li) {
   border-top-color: var(--ui-line);
 }
 
-.catalyst-ticker-chips {
+html[data-theme] .app-shell .catalyst-ticker-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
 }
 
-.catalyst-ticker-chip {
+html[data-theme] .app-shell .catalyst-ticker-chip {
   padding: 1px 7px;
   border-radius: 4px;
   background: var(--ui-inner);
@@ -1621,150 +1691,130 @@ body,
   font-weight: 650;
 }
 
-.catalyst-calendar-link {
+html[data-theme] .app-shell .catalyst-calendar-link {
   background: var(--ui-inner);
   border-color: var(--ui-line);
   color: var(--ui-body);
   font-size: 12.5px;
 }
 
-.catalyst-calendar-link:hover {
+html[data-theme] .app-shell .catalyst-calendar-link:hover {
   background: var(--ui-accent-soft);
   border-color: var(--ui-accent);
   color: var(--ui-title);
 }
 
-.app-shell .catalyst-panel a {
+html[data-theme] .app-shell .catalyst-panel a {
   color: var(--ui-accent);
 }
 
 /* Pre-Market Briefing & Push (#briefing, #push) */
-.gi-panel {
+html[data-theme] .app-shell .gi-panel {
   color: var(--ui-body);
 }
 
-.gi-header,
-.gi-section {
+html[data-theme] .app-shell :is(.gi-header, .gi-section) {
   background: var(--ui-surface);
   border: 1px solid var(--ui-line);
   border-radius: 12px;
   box-shadow: var(--shadow-sm);
 }
 
-.gi-header h1,
-.gi-header h2,
-.gi-section-head h3,
-.gi-mainline-box h4,
-.gi-sector-chip strong,
-.gi-event-card h4,
-.gi-freshness-strip span strong,
-.gi-field label {
+html[data-theme] .app-shell :is(.gi-header h1, .gi-header h2, .gi-section-head h3, .gi-mainline-box h4, .gi-sector-chip strong, .gi-event-card h4, .gi-freshness-strip span strong, .gi-field label) {
   color: var(--ui-title);
 }
 
-.gi-header p,
-.gi-section-head small,
-.gi-sector-chip small,
-.gi-event-card-top,
-.gi-field small {
+html[data-theme] .app-shell :is(.gi-header p, .gi-section-head small, .gi-sector-chip small, .gi-event-card-top, .gi-field small) {
   color: var(--ui-muted);
 }
 
-.gi-section-head {
+html[data-theme] .app-shell .gi-section-head {
   border-bottom-color: var(--ui-line);
 }
 
-.gi-freshness-strip,
-.gi-mainline-box,
-.gi-switches,
-.gi-field {
+html[data-theme] .app-shell :is(.gi-freshness-strip, .gi-mainline-box, .gi-switches, .gi-field, .gi-banner) {
   background: var(--ui-inner);
   border-color: var(--ui-line);
   color: var(--ui-body);
 }
 
-.gi-mainline-box {
+html[data-theme] .app-shell .gi-mainline-box {
   border-left: 3px solid var(--ui-accent);
 }
 
-.gi-risk-discipline {
+html[data-theme] .app-shell .gi-risk-discipline {
   border-top-color: var(--ui-line);
   color: var(--imp-5-ink);
 }
 
-.gi-btn,
-.gi-sector-chip,
-.gi-field :is(input[type="text"], input[type="password"], select) {
+html[data-theme] .app-shell :is(.gi-btn, .gi-sector-chip, .gi-field input[type="text"], .gi-field input[type="password"], .gi-field select) {
   background: var(--ui-surface);
   border-color: var(--ui-line);
   color: var(--ui-title);
 }
 
-.gi-btn:hover:not(:disabled),
-.gi-sector-chip:hover {
+html[data-theme] .app-shell :is(.gi-btn:hover:not(:disabled), .gi-sector-chip:hover) {
   background: var(--ui-surface-hover);
   border-color: var(--ui-accent);
 }
 
-.gi-btn.primary {
+html[data-theme] .app-shell .gi-btn.primary {
   background: var(--ui-accent);
   border-color: var(--ui-accent);
   color: var(--ui-accent-contrast);
 }
 
-.gi-btn.primary:hover:not(:disabled) {
+html[data-theme] .app-shell .gi-btn.primary:hover:not(:disabled) {
   background: var(--ui-accent-hover);
   color: var(--ui-accent-contrast);
 }
 
-.gi-table th {
+html[data-theme] .app-shell .gi-table th {
   background: var(--ui-inner);
   color: var(--ui-muted);
   border-bottom-color: var(--ui-line);
 }
 
-.gi-table td {
+html[data-theme] .app-shell .gi-table td {
   border-bottom-color: var(--ui-line);
   color: var(--ui-body);
 }
 
-.gi-signal-tag {
+html[data-theme] .app-shell .gi-signal-tag {
   background: var(--ui-inner);
   border-color: var(--ui-line);
   color: var(--ui-body);
 }
-.gi-signal-tag.hawkish,
-.gi-signal-tag.risk_off {
+html[data-theme] .app-shell .gi-signal-tag:is(.hawkish, .risk_off) {
   background: var(--imp-5-bg);
   border-color: var(--imp-5-line);
   color: var(--imp-5-ink);
 }
-.gi-signal-tag.dovish,
-.gi-signal-tag.calm {
+html[data-theme] .app-shell .gi-signal-tag:is(.dovish, .calm) {
   background: var(--ft-insider-bg);
   border-color: var(--ft-insider-line);
   color: var(--ft-insider-ink);
 }
 
-.gi-cards-grid {
+html[data-theme] .app-shell .gi-cards-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 14px;
 }
 
 @media (max-width: 1320px) {
-  .gi-cards-grid {
+  html[data-theme] .app-shell .gi-cards-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
 
 @media (max-width: 820px) {
-  .gi-cards-grid {
+  html[data-theme] .app-shell .gi-cards-grid {
     grid-template-columns: 1fr !important;
   }
 }
 
-.gi-event-card {
+html[data-theme] .app-shell .gi-event-card {
   border-radius: 10px;
   border: 1px solid var(--ui-line);
   border-left-width: 1px;
@@ -1772,37 +1822,37 @@ body,
   padding: 14px 16px;
 }
 
-.gi-event-card p {
+html[data-theme] .app-shell .gi-event-card p {
   color: var(--ui-body);
 }
 
-.gi-event-card.is-upcoming {
+html[data-theme] .app-shell .gi-event-card.is-upcoming {
   background: var(--ui-surface-today);
   border-color: var(--imp-4-line);
 }
 
-.gi-event-card.gi-insider-card {
+html[data-theme] .app-shell .gi-event-card.gi-insider-card {
   background: var(--ft-chip-insider-bg);
   border-color: var(--ft-insider-line);
 }
 
-.gi-ticker-badge {
+html[data-theme] .app-shell .gi-ticker-badge {
   background: var(--ui-inner);
   border-color: var(--ui-line);
   color: var(--ui-title);
 }
 
-.gi-focus-trio {
+html[data-theme] .app-shell .gi-focus-trio {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 
 @media (max-width: 1180px) {
-  .gi-focus-trio { grid-template-columns: 1fr; }
+  html[data-theme] .app-shell .gi-focus-trio { grid-template-columns: 1fr; }
 }
 
-.gi-focus-card {
+html[data-theme] .app-shell .gi-focus-card {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1812,7 +1862,7 @@ body,
   border: 1px solid var(--ui-line);
 }
 
-.gi-focus-card-head {
+html[data-theme] .app-shell .gi-focus-card-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -1821,7 +1871,7 @@ body,
   border-bottom: 1px solid var(--ui-line);
 }
 
-.gi-focus-symbol {
+html[data-theme] .app-shell .gi-focus-symbol {
   display: inline-block;
   padding: 2px 8px;
   margin-right: 8px;
@@ -1832,20 +1882,18 @@ body,
   font-weight: 750;
 }
 
-.gi-focus-card-head strong,
-.gi-focus-price-col b,
-.gi-focus-events li strong {
+html[data-theme] .app-shell :is(.gi-focus-card-head strong, .gi-focus-price-col b, .gi-focus-events li strong) {
   color: var(--ui-title);
 }
 
-.gi-focus-card-head small {
+html[data-theme] .app-shell .gi-focus-card-head small {
   display: block;
   margin-top: 3px;
   color: var(--ui-muted);
   font-size: 12.5px;
 }
 
-.gi-focus-price-col {
+html[data-theme] .app-shell .gi-focus-price-col {
   text-align: right;
   font-variant-numeric: tabular-nums;
   display: flex;
@@ -1854,7 +1902,7 @@ body,
   gap: 4px;
 }
 
-.gi-focus-events {
+html[data-theme] .app-shell .gi-focus-events {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1863,14 +1911,14 @@ body,
   gap: 8px;
 }
 
-.gi-focus-events li {
+html[data-theme] .app-shell .gi-focus-events li {
   padding: 10px 12px;
   border-radius: 8px;
   background: var(--ui-surface);
   border: 1px solid var(--ui-line);
 }
 
-.gi-focus-events li time {
+html[data-theme] .app-shell .gi-focus-events li time {
   display: inline-block;
   margin-right: 8px;
   padding: 1px 6px;
@@ -1881,46 +1929,46 @@ body,
   font-weight: 650;
 }
 
-.gi-focus-events li p {
+html[data-theme] .app-shell .gi-focus-events li p {
   margin: 5px 0 6px;
   font-size: 13px;
   line-height: 1.55;
   color: var(--ui-body);
 }
 
-.gi-focus-foot {
+html[data-theme] .app-shell .gi-focus-foot {
   display: flex;
   gap: 8px;
   margin-top: auto;
 }
 
-.gi-focus-foot .gi-btn {
+html[data-theme] .app-shell .gi-focus-foot .gi-btn {
   flex: 1;
   justify-content: center;
   padding: 7px 10px;
   font-size: 13px;
 }
 
-.gi-temp-pill {
+html[data-theme] .app-shell .gi-temp-pill {
   background: var(--ui-surface);
   border-color: var(--ui-line);
   color: var(--ui-title);
   border-radius: 5px;
   font-size: 12.5px;
 }
-.gi-temp-pill[data-hot="true"] {
+html[data-theme] .app-shell .gi-temp-pill[data-hot="true"] {
   background: var(--imp-5-bg);
   border-color: var(--imp-5-line);
   color: var(--imp-5-ink);
 }
-.gi-temp-pill[data-cold="true"] {
+html[data-theme] .app-shell .gi-temp-pill[data-cold="true"] {
   background: var(--imp-4-bg);
   border-color: var(--imp-4-line);
   color: var(--imp-4-ink);
 }
 
 /* Temperature Research (#temperature) */
-.cloud-temperature-research {
+html[data-theme] .app-shell .cloud-temperature-research {
   --ctr-ink: var(--ui-title);
   --ctr-body: var(--ui-body);
   --ctr-muted: var(--ui-muted);
@@ -1928,80 +1976,64 @@ body,
   --ctr-accent: var(--ui-accent);
 }
 
-.cloud-temperature-research .ctr-section,
-.cloud-temperature-research .ctr-filters :is(input, select, button),
-.cloud-temperature-research .ctr-search,
-.cloud-temperature-research .ctr-open-stock,
-.cloud-temperature-research .ctr-data-status button {
+html[data-theme] .app-shell .cloud-temperature-research :is(.ctr-section, .ctr-filters input, .ctr-filters select, .ctr-filters button, .ctr-search, .ctr-open-stock, .ctr-data-status button) {
   background: var(--ui-surface);
   border-color: var(--ui-line);
   color: var(--ui-body);
 }
 
-.cloud-temperature-research .ctr-data-status,
-.cloud-temperature-research .ctr-data-status.current,
-.cloud-temperature-research .ctr-segment,
-.cloud-temperature-research .ctr-stock-table thead,
-.cloud-temperature-research .ctr-tag {
+html[data-theme] .app-shell .cloud-temperature-research :is(.ctr-data-status, .ctr-data-status.current, .ctr-segment, .ctr-stock-table thead, .ctr-tag) {
   background: var(--ui-inner);
   border-color: var(--ui-line);
   color: var(--ui-body);
 }
 
-.cloud-temperature-research .ctr-segment button {
+html[data-theme] .app-shell .cloud-temperature-research .ctr-segment button {
   color: var(--ui-muted);
 }
-.cloud-temperature-research .ctr-segment button[aria-pressed="true"] {
+html[data-theme] .app-shell .cloud-temperature-research .ctr-segment button[aria-pressed="true"] {
   background: var(--ui-accent);
   color: var(--ui-accent-contrast);
 }
 
-.cloud-temperature-research .ctr-sector-row:hover,
-.cloud-temperature-research .ctr-sector-row.selected,
-.cloud-temperature-research .ctr-stock-table tbody tr:hover {
+html[data-theme] .app-shell .cloud-temperature-research :is(.ctr-sector-row:hover, .ctr-sector-row.selected, .ctr-stock-table tbody tr:hover) {
   background: var(--ui-surface-hover);
 }
 
-.cloud-temperature-research .ctr-ticker-button,
-.cloud-temperature-research .ctr-text-button,
-.cloud-temperature-research .ctr-score strong {
+html[data-theme] .app-shell .cloud-temperature-research :is(.ctr-ticker-button, .ctr-text-button, .ctr-score strong) {
   color: var(--ui-accent);
 }
-.cloud-temperature-research .ctr-ticker-button span,
-.cloud-temperature-research .ctr-quote-facts dd,
-.cloud-temperature-research .ctr-stock-title h1 span {
+html[data-theme] .app-shell .cloud-temperature-research :is(.ctr-ticker-button span, .ctr-quote-facts dd, .ctr-stock-title h1 span) {
   color: var(--ui-title);
 }
-.cloud-temperature-research .ctr-direction.up,
-.cloud-temperature-research .ctr-positive {
+html[data-theme] .app-shell .cloud-temperature-research :is(.ctr-direction.up, .ctr-positive) {
   color: var(--ft-up-ink) !important;
 }
-.cloud-temperature-research .ctr-direction.down,
-.cloud-temperature-research .ctr-negative {
+html[data-theme] .app-shell .cloud-temperature-research :is(.ctr-direction.down, .ctr-negative) {
   color: var(--ft-down-ink) !important;
 }
-.cloud-temperature-research .ctr-history-chart text {
+html[data-theme] .app-shell .cloud-temperature-research .ctr-history-chart text {
   fill: var(--ui-muted);
 }
-.cloud-temperature-research .ctr-chart-grid {
+html[data-theme] .app-shell .cloud-temperature-research .ctr-chart-grid {
   stroke: var(--ui-line);
 }
-.cloud-temperature-research .ctr-chart-path {
+html[data-theme] .app-shell .cloud-temperature-research .ctr-chart-path {
   stroke: var(--ui-accent);
 }
-.cloud-temperature-research .ctr-chart-point {
+html[data-theme] .app-shell .cloud-temperature-research .ctr-chart-point {
   fill: var(--ui-accent);
   stroke: var(--ui-surface);
 }
 
-.ctr-show-more-bar {
+html[data-theme] .app-shell .ctr-show-more-bar {
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 14px 16px 4px;
 }
 
-.ctr-show-more-btn {
+html[data-theme] .app-shell .ctr-show-more-btn {
   padding: 8px 20px;
   border-radius: 999px;
   background: var(--ui-accent-soft);
@@ -2013,35 +2045,35 @@ body,
 }
 
 /* Corporate Monitor (#companies) */
-.app-shell .corporate-monitor {
+html[data-theme] .app-shell .corporate-monitor {
   --cm-text: var(--ui-title);
   --cm-muted: var(--ui-muted);
   --cm-line: var(--ui-line);
   --cm-panel: var(--ui-surface);
 }
 
-.app-shell .corporate-monitor :is(.corporate-source-note, .corporate-toolbar, .corporate-company-card, .corporate-empty, .corporate-boundary) {
+html[data-theme] .app-shell .corporate-monitor :is(.corporate-source-note, .corporate-toolbar, .corporate-company-card, .corporate-empty, .corporate-boundary) {
   background: var(--ui-surface);
   border-color: var(--ui-line);
   color: var(--ui-body);
 }
 
-.app-shell .corporate-monitor :is(.corporate-counts, .corporate-next-node, .corporate-toolbar label.corporate-search, .corporate-monitor input, .corporate-monitor select, .corporate-date-box, .corporate-filter-link, .corporate-month-study, .corporate-industry-reading, .corporate-month-grid > button, .corporate-show-all, .corporate-month-controls button) {
+html[data-theme] .app-shell .corporate-monitor :is(.corporate-counts, .corporate-next-node, .corporate-toolbar label.corporate-search, input, select, .corporate-date-box, .corporate-filter-link, .corporate-month-study, .corporate-industry-reading, .corporate-month-grid > button, .corporate-show-all, .corporate-month-controls button) {
   background: var(--ui-inner);
   border-color: var(--ui-line);
   color: var(--ui-title);
 }
 
-.app-shell .corporate-monitor :is(.corporate-kicker, .corporate-counts b, .corporate-company-card header strong, .corporate-company-card a, .corporate-node-date, .corporate-industry-reading dt) {
+html[data-theme] .app-shell .corporate-monitor :is(.corporate-kicker, .corporate-counts b, .corporate-company-card header strong, .corporate-company-card a, .corporate-node-date, .corporate-industry-reading dt) {
   color: var(--ui-accent);
 }
 
-.app-shell .corporate-monitor :is(.corporate-company-card h5, .corporate-company-card ul, .corporate-date-box > b, .corporate-date-box > button, .corporate-industry-reading dd, .corporate-boundary strong) {
+html[data-theme] .app-shell .corporate-monitor :is(.corporate-company-card h5, .corporate-company-card ul, .corporate-date-box > b, .corporate-date-box > button, .corporate-industry-reading dd, .corporate-boundary strong) {
   color: var(--ui-body);
 }
 
 /* Event Review (#review) */
-.cloud-event-review {
+html[data-theme] .app-shell .cloud-event-review {
   --cer-ink: var(--ui-title);
   --cer-body: var(--ui-body);
   --cer-muted: var(--ui-muted);
@@ -2049,19 +2081,19 @@ body,
   --cer-accent: var(--ui-accent);
 }
 
-.cloud-event-review :is(.cer-controls, .cer-table-wrap, .cer-evidence, .cer-observation, .cer-empty, .cer-button, .cer-record-actions button) {
+html[data-theme] .app-shell .cloud-event-review :is(.cer-controls, .cer-table-wrap, .cer-evidence, .cer-observation, .cer-empty, .cer-button, .cer-record-actions button) {
   background: var(--ui-surface);
   border-color: var(--ui-line);
   color: var(--ui-body);
 }
 
-.cloud-event-review :is(.cer-data-status, .cer-status, .cer-search > span, select, input, .cer-observation textarea, thead) {
+html[data-theme] .app-shell .cloud-event-review :is(.cer-data-status, .cer-status, .cer-search > span, select, input, .cer-observation textarea, thead) {
   background: var(--ui-inner);
   border-color: var(--ui-line);
   color: var(--ui-title);
 }
 
-.cloud-event-review .cer-saved-records button:hover,
-.cloud-event-review .cer-button:hover {
+html[data-theme] .app-shell .cloud-event-review :is(.cer-saved-records button:hover, .cer-button:hover) {
   background: var(--ui-surface-hover);
 }
+
