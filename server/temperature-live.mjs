@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
 export const SCORING_VERSION = 'regular-v2-20260905';
@@ -344,7 +345,7 @@ function proxyCrowding(calc, asOf, sourceLabel) {
 
 async function fetchYahooTickerPoints(ticker, assetType, { fetchImpl = fetch, now = new Date(), includeIntraday = false } = {}) {
   const symbol = yahooSymbolFor(ticker);
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=3mo&interval=1d`;
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=6mo&interval=1d`;
   const enforceUsCalendar = assetType === '股票' || assetType === 'ETF' || ['.SPX', '.VIX', '.SOX'].includes(ticker);
   const minOpenMinutes = ticker === '.VIX' ? 180 : 570;
   let lastErr = 'Yahoo Chart 请求失败';
@@ -490,6 +491,8 @@ function ensureFocusStocks(snapshot) {
 export function createLiveTemperatureEngine({ baselinePath, initialBaseline = null } = {}) {
   let memorySnapshot = initialBaseline ? ensureFocusStocks(initialBaseline) : null;
   let inFlight = null;
+  let lastHistories = null;
+  let lastSourceLabel = LIVE_SOURCE;
 
   async function loadBaseline() {
     if (initialBaseline) return ensureFocusStocks(structuredClone(initialBaseline));
@@ -738,6 +741,8 @@ export function createLiveTemperatureEngine({ baselinePath, initialBaseline = nu
         },
       });
 
+      lastHistories = histories;
+      lastSourceLabel = sourceLabel;
       await saveSnapshot(env, nextSnapshot);
       return nextSnapshot;
     })();
@@ -747,6 +752,95 @@ export function createLiveTemperatureEngine({ baselinePath, initialBaseline = nu
     } finally {
       inFlight = null;
     }
+  }
+
+  function completedCloseDate(now = new Date()) {
+    const session = getRegularSessionContext(now);
+    if (!session.expectedDate) return null;
+    if (isUsTradingDate(session.dateKey) === true && session.minutes < session.closeMinutes) {
+      let prev = shiftDate(session.dateKey, -1);
+      for (let i = 0; i < 14; i++) {
+        const trading = isUsTradingDate(prev);
+        if (trading === null) return null;
+        if (trading === true) return prev;
+        prev = shiftDate(prev, -1);
+      }
+      return null;
+    }
+    return session.expectedDate;
+  }
+
+  function syncReviewArchives(existingBundle, { now = new Date() } = {}) {
+    if (!existingBundle || existingBundle.schemaVersion !== 1 || !Array.isArray(existingBundle.archives)) {
+      return existingBundle;
+    }
+    const spyPoints = lastHistories?.get('SPY');
+    if (!spyPoints || spyPoints.length < 21) return existingBundle;
+
+    const completedClose = completedCloseDate(now);
+    if (!completedClose) return existingBundle;
+
+    const session = getRegularSessionContext(now);
+    const existingDates = new Set(existingBundle.archives.map(a => a.snapshot?.analysisAsOf).filter(Boolean));
+    const tickers = [...lastHistories.keys()];
+    const appended = [];
+
+    for (let spyIdx = 20; spyIdx < spyPoints.length; spyIdx++) {
+      const dt = spyPoints[spyIdx].date;
+      if (dt > completedClose || existingDates.has(dt) || isUsTradingDate(dt) !== true) continue;
+      const subSpy = spyPoints.slice(0, spyIdx + 1);
+      const stocks = [];
+      for (const ticker of tickers) {
+        const pts = lastHistories.get(ticker);
+        if (!pts || !pts.length) continue;
+        const idx = pts.findIndex(p => p.date === dt);
+        if (idx < 0) continue;
+        const pt = pts[idx];
+        const subPts = pts.slice(0, idx + 1);
+        const calc = subPts.length >= 6 ? computeTechnicalScore(subPts, subSpy) : { score: null };
+        stocks.push({
+          ticker,
+          asOf: dt,
+          price: round(pt.close, 2) ?? pt.close,
+          temperature: calc.score === null ? null : round(calc.score, 0),
+        });
+      }
+      if (!stocks.some(s => s.ticker === 'SPY' && s.asOf === dt)) continue;
+      const generatedAt = dt < session.dateKey ? `${dt}T21:30:00.000Z` : now.toISOString();
+      const snapshot = {
+        analysisAsOf: dt,
+        generatedAt,
+        scoringVersion: SCORING_VERSION,
+        provider: lastSourceLabel,
+        policy: 'COMPLETED_REGULAR_SESSION_ONLY',
+        isIntraday: false,
+        stocks,
+        sectors: [],
+      };
+      const sourceDigest = createHash('sha256').update(JSON.stringify(snapshot)).digest('hex');
+      appended.push({
+        archiveVersion: 1,
+        scoringVersion: SCORING_VERSION,
+        archiveId: `auto-regular-${dt}`,
+        sourceDigest,
+        snapshot,
+      });
+      existingDates.add(dt);
+    }
+
+    if (!appended.length) return existingBundle;
+    const archives = [...existingBundle.archives, ...appended].sort((a, b) =>
+      a.snapshot.analysisAsOf.localeCompare(b.snapshot.analysisAsOf) ||
+      a.snapshot.generatedAt.localeCompare(b.snapshot.generatedAt)
+    );
+    const dates = [...new Set(archives.map(a => a.snapshot.analysisAsOf))].sort();
+    return {
+      schemaVersion: 1,
+      exportedAt: now.toISOString(),
+      sourceArchiveCount: archives.length,
+      dates,
+      archives,
+    };
   }
 
   function jsonResponse(data, status = 200) {
@@ -788,5 +882,5 @@ export function createLiveTemperatureEngine({ baselinePath, initialBaseline = nu
     return null;
   }
 
-  return { readSnapshot, refresh, handle };
+  return { readSnapshot, refresh, syncReviewArchives, handle };
 }

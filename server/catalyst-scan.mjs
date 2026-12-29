@@ -47,7 +47,7 @@ function createCatalystScanner(feeds, scanSource, baseline) {
     return {
       ...curated,
       ...scanned,
-      title: curated.title,
+      title: curated.kind === 'bill' && scanned.date > curated.date ? scanned.title : curated.title,
       summary: sameDate && curated.state === scanned.state ? curated.summary : scanned.summary,
       watch: curated.watch,
       time: scanned.time || (sameDate ? curated.time : undefined),
@@ -121,7 +121,14 @@ function createCatalystScanner(feeds, scanSource, baseline) {
         event.verifiedAt = at;
         const change = changeFor(prior, event, at);
         event.previousDate = change?.kind==='rescheduled' && prior.date!==event.date ? prior.date : prior?.previousDate;
-        if (change) changes.push(change);
+        if (change) {
+          event.updatedAt = at;
+          event.changeKind = change.kind;
+          changes.push(change);
+        } else {
+          if (prior?.updatedAt) event.updatedAt = prior.updatedAt;
+          if (prior?.changeKind) event.changeKind = prior.changeKind;
+        }
         current.set(event.id, event);
       }
       const events = [...current.values()].sort((a, b) => b.date.localeCompare(a.date) || b.stars - a.stars).slice(0, 400);

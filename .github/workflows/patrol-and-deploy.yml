@@ -1,9 +1,12 @@
 name: ICMF US Market Patrol & Pages Deploy
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - main
+  workflow_dispatch: {}
   schedule:
-    # Weekdays every 30 min during US pre-market, regular hours & post-close (12:00-23:30 UTC)
+    # Weekdays every 30 min during US pre-market, regular hours & post-close (12:00-23:35 UTC)
     - cron: '5,35 12-23 * * 1-5'
 
 permissions:
@@ -19,6 +22,20 @@ jobs:
     steps:
       - name: Checkout main repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Restore last deployed live snapshots from gh-pages
+        run: |
+          if git fetch origin gh-pages --depth=1; then
+            mkdir -p public/api-static public/research
+            for f in api-static/calendar.json api-static/catalysts.json api-static/macro.json api-static/briefing.json research/temperature-snapshot.json research/review-archives.json; do
+              if git cat-file -e "origin/gh-pages:$f" 2>/dev/null; then
+                git show "origin/gh-pages:$f" > "public/$f"
+                echo "Restored live baseline public/$f from gh-pages"
+              fi
+            done
+          fi
 
       - name: Setup Node.js 22 & pnpm
         uses: actions/setup-node@v4
@@ -46,7 +63,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Sync US stocks, FRED macro, SEC/Congress/BIS feeds & push new 4/5-star alerts
+      - name: Sync US stocks, FRED macro, SEC/Congress/BIS feeds, review archives & push 4/5-star alerts
         env:
           ICMF_DB_PATH: /tmp/icmf-ledger/icmf-google.sqlite
           GOOGLE_CHAT_WEBHOOK_URL: ${{ secrets.GOOGLE_CHAT_WEBHOOK_URL }}

@@ -307,7 +307,7 @@ export function createAlertAndBriefingService({ calendarSync, catalystScanner, t
     const effective = { ...saved };
     const sources = {};
     for (const [field, envKey] of SECRET_FIELDS) {
-      const envVal = env[envKey] || process.env[envKey];
+      const envVal = Object.hasOwn(env, envKey) ? env[envKey] : process.env[envKey];
       if (saved[field]) {
         sources[field] = 'db';
       } else if (envVal) {

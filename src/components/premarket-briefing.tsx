@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { Activity, BellRing, CalendarDays, ExternalLink, Newspaper, RefreshCw, Send, ShieldAlert, Sparkles, Thermometer, TrendingUp } from 'lucide-react';
+import { resolveEventUpdate, type EventChangeKind, type EventUpdateInfo } from '@/lib/event-updates';
 import ImportanceStars from './importance-stars';
+import NewCircleBadge from './new-circle-badge';
 import './google-intelligence.css';
 
 interface MacroMetric {
@@ -46,6 +48,8 @@ interface BriefingEvent {
   tickers?: string[];
   sources?: { name: string; url: string }[];
   temperatureChecks?: TickerTempCheck[];
+  updatedAt?: string;
+  changeKind?: EventChangeKind;
 }
 
 interface FocusWatchStock {
@@ -123,10 +127,12 @@ interface BriefingPayload {
 export default function PreMarketBriefing({
   onOpenTicker,
   onOpenCalendarSearch,
+  updateIndex,
 }: {
   onOpenTicker: (ticker: string) => void;
   onOpenCalendarSearch: (query: string, date?: string) => void;
   onOpenPushSettings?: () => void;
+  updateIndex?: Map<string, EventUpdateInfo>;
 }) {
   const [briefing, setBriefing] = useState<BriefingPayload | null>(null);
   const [historyDates, setHistoryDates] = useState<string[]>([]);
@@ -134,6 +140,8 @@ export default function PreMarketBriefing({
   const [loading, setLoading] = useState(true);
   const [busyAction, setBusyAction] = useState<'' | 'generate' | 'macro'>('');
   const [banner, setBanner] = useState<{ kind: 'info' | 'success' | 'warn'; text: string } | null>(null);
+  const getEvUpdate = (ev: BriefingEvent) =>
+    briefing?.dateET ? resolveEventUpdate({ ...ev, kind: 'filing' }, briefing.dateET, updateIndex) : null;
 
   const isStaticHost = process.env.NEXT_PUBLIC_STATIC_HOST === 'true';
 
@@ -291,7 +299,7 @@ export default function PreMarketBriefing({
                         <li key={ev.id}>
                           <div>
                             <time>{ev.date}</time>
-                            <strong>{ev.title}</strong>
+                            <strong>{ev.title}{getEvUpdate(ev) && <> <NewCircleBadge info={getEvUpdate(ev)} compact /></>}</strong>
                           </div>
                           <p>{ev.summary}</p>
                           {ev.sources?.[0]?.url && (
@@ -332,7 +340,7 @@ export default function PreMarketBriefing({
                       <span>美东 <strong>{buy.date}</strong> · <strong style={{ color: '#146c43' }}>{buy.status}</strong></span>
                       <ImportanceStars stars={buy.stars} compact />
                     </div>
-                    <h4>{buy.title}</h4>
+                    <h4>{buy.title}{getEvUpdate(buy) && <> <NewCircleBadge info={getEvUpdate(buy)} /></>}</h4>
                     <p>{buy.summary}</p>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
                       <div className="gi-ticker-badges">
@@ -467,7 +475,7 @@ export default function PreMarketBriefing({
                       <span><b className="catalyst-phase-pill upcoming">待发生</b> 美东 <strong>{ev.date}</strong> {ev.time || ''} · {ev.status || '已排期'}</span>
                       <ImportanceStars stars={ev.stars} compact />
                     </div>
-                    <h4>{ev.title}</h4>
+                    <h4>{ev.title}{getEvUpdate(ev) && <> <NewCircleBadge info={getEvUpdate(ev)} /></>}</h4>
                     {ev.summary && <p>{ev.summary}</p>}
                     {ev.temperatureChecks && ev.temperatureChecks.length > 0 && (
                       <>
@@ -518,7 +526,7 @@ export default function PreMarketBriefing({
                     <span><b className="catalyst-phase-pill occurred">已发生</b> {cat.date} {cat.time ? `${cat.time} ET` : ''} · <strong>{cat.status}</strong></span>
                     <ImportanceStars stars={cat.stars} compact />
                   </div>
-                  <h4>{cat.title}</h4>
+                  <h4>{cat.title}{getEvUpdate(cat) && <> <NewCircleBadge info={getEvUpdate(cat)} /></>}</h4>
                   <p>{cat.summary}</p>
                   {cat.watch && <p className="muted"><strong>跟踪要点：</strong>{cat.watch}</p>}
                   <div className="gi-ticker-badges">

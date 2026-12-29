@@ -2217,3 +2217,193 @@ html[data-theme] .app-shell .cloud-event-review :is(.cer-saved-records button:ho
   background: var(--ui-surface-hover);
 }
 
+/* ==========================================================================
+   Circled "新" (圆圈里新) Update Indicator & Command-Bar Update Filter
+   ========================================================================== */
+.ft-new-badge-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.ft-new-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  border-radius: 50%;
+  background: #FFF8F4;
+  border: 1.6px solid #BF3324;
+  color: #AF2719;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+  font-style: normal;
+  flex-shrink: 0;
+  box-shadow: 0 1px 2px rgba(145, 34, 21, 0.15);
+  user-select: none;
+}
+
+.ft-new-circle.is-compact {
+  width: 17px;
+  height: 17px;
+  min-width: 17px;
+  border-width: 1.45px;
+  font-size: 10px;
+}
+
+html[data-theme="mist"] .ft-new-circle {
+  background: #FDF7F5;
+  border-color: #BA3426;
+  color: #AA281A;
+}
+
+html[data-theme="charcoal"] .ft-new-circle {
+  background: #2E1918;
+  border-color: #F07A6B;
+  color: #FFA296;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.ft-new-detail-label {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgba(191, 51, 36, 0.1);
+  border: 1px solid rgba(191, 51, 36, 0.28);
+  color: #A5281B;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1;
+}
+
+html[data-theme="charcoal"] .ft-new-detail-label {
+  background: rgba(240, 122, 107, 0.14);
+  border-color: rgba(240, 122, 107, 0.36);
+  color: #FFA69B;
+}
+
+.ft-more-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ft-update-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px 0 7px;
+  border-radius: 999px;
+  border: 1px solid var(--ui-line-strong);
+  background: var(--ui-inner);
+  color: var(--ui-title);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.ft-update-pill.has-updates {
+  border-color: rgba(191, 51, 36, 0.38);
+  background: rgba(191, 51, 36, 0.08);
+}
+
+html[data-theme="charcoal"] .ft-update-pill.has-updates {
+  border-color: rgba(240, 122, 107, 0.42);
+  background: rgba(240, 122, 107, 0.12);
+}
+
+.ft-update-pill:hover {
+  background: var(--ui-surface-hover);
+}
+
+.ft-update-pill.is-active {
+  background: #B93223 !important;
+  border-color: #9E2619 !important;
+  color: #FAF6EE !important;
+}
+
+.ft-update-pill small {
+  color: var(--ui-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ft-update-pill.is-active small {
+  color: rgba(250, 246, 238, 0.85);
+}
+
+/* Review page (#review) recent updated events quick strip */
+html[data-theme] .app-shell .cer-updated-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+}
+
+html[data-theme] .app-shell .cer-updated-strip-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ui-title);
+  white-space: nowrap;
+}
+
+html[data-theme] .app-shell .cer-updated-strip-list {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+html[data-theme] .app-shell .cer-updated-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 340px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ui-line);
+  background: var(--ui-inner);
+  color: var(--ui-body);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+html[data-theme] .app-shell .cer-updated-chip > span:not(.ft-new-badge-wrap) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-theme] .app-shell .cer-updated-chip time {
+  color: var(--ui-muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+}
+
+html[data-theme] .app-shell .cer-updated-chip:hover,
+html[data-theme] .app-shell .cer-updated-chip.is-active {
+  border-color: var(--ui-accent);
+  background: var(--ui-accent-soft);
+  color: var(--ui-title);
+}
+
+

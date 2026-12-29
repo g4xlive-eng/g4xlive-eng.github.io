@@ -35,6 +35,8 @@ export interface CatalystEvent {
   followUp?: boolean;
   verifiedAt?: string;
   previousDate?: string;
+  updatedAt?: string;
+  changeKind?: 'added' | 'updated' | 'rescheduled' | 'cancelled';
 }
 
 interface CatalystSource extends CatalystEvidence {
@@ -46,7 +48,7 @@ interface CatalystSource extends CatalystEvidence {
   count?: number;
 }
 
-interface CatalystChange {
+export interface CatalystChange {
   id: string;
   eventId: string;
   kind: 'added' | 'updated' | 'rescheduled' | 'cancelled';
@@ -110,6 +112,8 @@ export function toCatalystCalendarEvent(event: CatalystEvent): SyncedCalendarEve
     description: `${event.status}。${summary}`,
     subtitle: event.status,
     previousDate: event.previousDate,
+    ...(event.updatedAt ? { updatedAt: event.updatedAt } : {}),
+    ...(event.changeKind ? { changeKind: event.changeKind } : {}),
     scheduleStatus: state === 'cancelled' ? 'cancelled' : state === 'scheduled' ? 'scheduled' : undefined,
     stages: {
       before: stage(addTradingDays(date, -2), addTradingDays(date, -1), '事件前核验',

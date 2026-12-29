@@ -4,11 +4,11 @@ import type {CalendarEvent,EventStage} from '../types';
 import {addTradingDays} from './calendar';
 
 export type OfficialKind='cpi'|'nfp'|'fomc'|'qra'|'borrowing';
-export interface OfficialEvent {id:string;sourceId:string;kind:OfficialKind;title:string;date:string;time?:string;status:'scheduled'|'cancelled';source:{name:string;url:string;verifiedAt:string};referencePeriod?:string;previousDate?:string}
+export interface OfficialEvent {id:string;sourceId:string;kind:OfficialKind;title:string;date:string;time?:string;status:'scheduled'|'cancelled';source:{name:string;url:string;verifiedAt:string};referencePeriod?:string;previousDate?:string;updatedAt?:string;changeKind?:'added'|'updated'|'rescheduled'|'cancelled'}
 export interface OfficialSource {id:string;name:string;url:string;status:'ok'|'error'|'never';lastSuccessAt:string|null;lastAttemptAt:string|null;error?:string;coverageStart?:string;coverageEnd?:string;count:number}
 export interface ScheduleChange {id:string;eventId:string;title:string;kind:'added'|'rescheduled'|'cancelled';oldDate?:string;newDate:string;at:string}
 export interface OfficialSnapshot {sources:OfficialSource[];events:OfficialEvent[];changes:ScheduleChange[];updatedAt:string|null;durable:boolean}
-export type SyncedCalendarEvent=CalendarEvent&{providerEventId?:string;scheduleStatus?:'scheduled'|'cancelled';previousDate?:string;syncedAt?:string};
+export type SyncedCalendarEvent=CalendarEvent&{providerEventId?:string;scheduleStatus?:'scheduled'|'cancelled';previousDate?:string;syncedAt?:string;updatedAt?:string;changeKind?:'added'|'updated'|'rescheduled'|'cancelled'};
 const localKey='icmf-official-snapshot-v1';
 
 function dateValid(s:unknown):s is string{return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;}
@@ -60,6 +60,8 @@ export function mergeOfficialEvents(snapshot:OfficialSnapshot|null,baseEvents:Ca
    description:template?.description||'从官方原始日程同步。结果、预期值与实际市场反应需另行核验。',
    stages:stagesFor(provider,template),symbols:template?.symbols||['SPY','QQQ','VIX'],ruleId:template?.ruleId||provider.kind,
    providerEventId:provider.id,scheduleStatus:provider.status,previousDate:provider.previousDate||(template&&template.date!==provider.date?template.date:undefined),syncedAt:provider.source.verifiedAt,
+   ...(provider.updatedAt?{updatedAt:provider.updatedAt}:{}),
+   ...(provider.changeKind?{changeKind:provider.changeKind}:{}),
   };
   if(existing)result[existing.index]=event;else result.push(event);used.add(event.id);
  }

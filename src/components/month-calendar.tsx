@@ -9,6 +9,8 @@ import { getResearchImportance } from '@/lib/importance-level';
 import { groupCalendarCells } from '@/lib/calendar-cell-groups';
 import { corporateSessionLabel } from '@/lib/corporate-events';
 import { indexMembershipCompactLabel } from '@/lib/index-membership';
+import type { EventUpdateInfo } from '@/lib/event-updates';
+import NewCircleBadge from './new-circle-badge';
 
 type Props = {
   month: string;
@@ -18,6 +20,7 @@ type Props = {
   timezone?: string;
   selectedEventId?: string;
   getDayEvents: (date: string) => CalendarEvent[];
+  getEventUpdate?: (event: CalendarEvent) => EventUpdateInfo | null;
   onSelectDate: (date: string) => void;
   onOpenEvent: (event: CalendarEvent, date: string) => void;
   onMore: (date: string) => void;
@@ -71,6 +74,7 @@ export default function MonthCalendar({
   timezone = 'America/New_York',
   selectedEventId,
   getDayEvents,
+  getEventUpdate,
   onSelectDate,
   onOpenEvent,
   onMore,
@@ -99,6 +103,14 @@ export default function MonthCalendar({
           const isToday = day === today;
           const isSelected = day === selectedDate;
           const remaining = groups.length - visibleCount;
+          const hiddenUpdate =
+            remaining > 0 && getEventUpdate
+              ? groups
+                  .slice(visibleCount)
+                  .flatMap(g => g.members)
+                  .map(m => getEventUpdate(m))
+                  .find(Boolean) || null
+              : null;
 
           return (
             <article
@@ -146,6 +158,7 @@ export default function MonthCalendar({
                     }}
                   >
                     +{remaining} 项
+                    {hiddenUpdate && <NewCircleBadge info={hiddenUpdate} compact />}
                   </button>
                 ) : null}
               </header>
@@ -162,6 +175,9 @@ export default function MonthCalendar({
                     event.symbols.find(s => FOCUS_SET.has(s)) ||
                     (event.category === 'corporate' ? event.symbols[0] || '' : '');
                   const isFocusTicker = primarySymbol ? FOCUS_SET.has(primarySymbol) : false;
+                  const updateInfo = getEventUpdate
+                    ? members.map(m => getEventUpdate(m)).find(Boolean) || getEventUpdate(event)
+                    : null;
 
                   const rawTitle = grouped
                     ? event.title.replace(/财报公布|财报材料|财报电话会与指引|财报电话会与消费指引|财报电话会/g, '财报 / 电话会')
@@ -195,12 +211,13 @@ export default function MonthCalendar({
                         `cat-${event.category}`,
                         isFocusTicker ? 'is-focus-stock' : '',
                         isWindow ? 'is-window' : '',
+                        updateInfo ? 'is-updated' : '',
                         activeChip ? 'is-selected' : '',
                       ]
                         .filter(Boolean)
                         .join(' ')}
-                      title={`${rawTitle}${timeLabel ? ` · ${timeLabel}` : ''} · ${importance.stars}星 (${importance.label}) · ${priority.label}`}
-                      aria-label={`${rawTitle}，${day}，${importance.stars}星`}
+                      title={`${rawTitle}${updateInfo ? ` · 【${updateInfo.tooltip}】` : ''}${timeLabel ? ` · ${timeLabel}` : ''} · ${importance.stars}星 (${importance.label}) · ${priority.label}`}
+                      aria-label={`${rawTitle}${updateInfo ? '，有新更新' : ''}，${day}，${importance.stars}星`}
                       onClick={e => {
                         e.stopPropagation();
                         onOpenEvent(event, day);
@@ -217,6 +234,7 @@ export default function MonthCalendar({
                           {isWindow ? `${phase === 'before' ? '前瞻: ' : '复核: '}` : ''}
                           {displayTitle}
                         </span>
+                        {updateInfo && <NewCircleBadge info={updateInfo} compact />}
                         {timeLabel && <time className="ft-chip-time">{timeLabel}</time>}
                         {importance.stars >= 4 && (
                           <span className={`ft-chip-star s${importance.stars}`}>

@@ -1,13 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CalendarDays, Database, ExternalLink, RefreshCw, Search } from 'lucide-react';
 import { addCalendarDays } from '@/lib/calendar';
 import {
   CATALYST_KIND_LABELS, catalystBeijingTime, countCatalystAlerts, isCatalystAlert, safeCatalystLink,
   type CatalystEvent, type useCatalystScanner,
 } from '@/lib/catalyst-scanner';
+import { buildEventUpdateIndex, resolveEventUpdate, type EventUpdateInfo } from '@/lib/event-updates';
 import ImportanceStars from './importance-stars';
+import NewCircleBadge from './new-circle-badge';
 import './catalyst-panel.css';
 
 const changeLabels = { added: '新增', updated: '进展', rescheduled: '改期', cancelled: '取消' };
@@ -38,16 +40,17 @@ function dayDiffLabel(dateStr: string, todayStr: string, isUpcoming: boolean): s
   return past === 1 ? '昨天' : `${past}天前`;
 }
 
-function CatalystItem({ event, alert, today, isUpcoming, onOpen }: {
+function CatalystItem({ event, alert, today, isUpcoming, updateInfo, onOpen }: {
   event: CatalystEvent;
   alert: boolean;
   today: string;
   isUpcoming: boolean;
+  updateInfo: EventUpdateInfo | null;
   onOpen: () => void;
 }) {
   const beijing = catalystBeijingTime(event);
   const offsetTag = dayDiffLabel(event.date, today, isUpcoming);
-  return <article className={`catalyst-item importance-${event.stars} ${isUpcoming ? 'is-upcoming' : 'is-occurred'} kind-${event.kind}`}>
+  return <article className={`catalyst-item importance-${event.stars} ${isUpcoming ? 'is-upcoming' : 'is-occurred'} kind-${event.kind}${updateInfo ? ' is-updated' : ''}`}>
     <div className="catalyst-item-meta">
       <span className={`catalyst-phase-pill ${isUpcoming ? 'upcoming' : 'occurred'}`}>
         {isUpcoming ? '待发生' : '已发生'}{offsetTag ? ` · ${offsetTag}` : ''}
@@ -58,7 +61,7 @@ function CatalystItem({ event, alert, today, isUpcoming, onOpen }: {
       <ImportanceStars stars={event.stars} compact />
     </div>
     <div className="catalyst-item-title">
-      <h3>{event.title}</h3>
+      <h3>{event.title}{updateInfo && <> <NewCircleBadge info={updateInfo} /></>}</h3>
       <span className={`catalyst-status${alert ? ' is-alert' : ''}`}>{event.status}</span>
     </div>
     <p>{event.summary}</p>
@@ -75,7 +78,7 @@ function CatalystItem({ event, alert, today, isUpcoming, onOpen }: {
   </article>;
 }
 
-type Activity = 'recent' | 'alerts' | 'scheduled' | 'all';
+type Activity = 'recent' | 'alerts' | 'scheduled' | 'updated' | 'all';
 
 export default function CatalystPanel({ scan, today, onOpenEvent, initialKind, initialKeyword }: {
   scan: ReturnType<typeof useCatalystScanner>;
@@ -93,6 +96,12 @@ export default function CatalystPanel({ scan, today, onOpenEvent, initialKind, i
   const [minimum, setMinimum] = useState('1');
 
   const { events, sources, changes } = snapshot;
+  const updateIndex = useMemo(
+    () => buildEventUpdateIndex({ catalystChanges: changes, today }),
+    [changes, today]
+  );
+  const getUpdate = (ev: CatalystEvent) => resolveEventUpdate(ev, today, updateIndex);
+  const updatedCount = useMemo(() => events.filter(e => Boolean(resolveEventUpdate(e, today, updateIndex))).length, [events, today, updateIndex]);
   const alertCount = countCatalystAlerts(events, today);
   const insiderCount = events.filter(e => e.kind === 'insider').length;
   const focusCounts = {
@@ -115,6 +124,7 @@ export default function CatalystPanel({ scan, today, onOpenEvent, initialKind, i
   const matched = events.filter(event => {
     if (kind !== 'all' && event.kind !== kind) return false;
     if (event.stars < Number(minimum)) return false;
+    if (activity === 'updated' && !getUpdate(event)) return false;
     if (activity === 'alerts' && !isCatalystAlert(event, today)) return false;
     if (activity === 'scheduled' && (event.state !== 'scheduled' || event.date < today || event.date > next14)) return false;
     if (activity === 'recent' && (event.date < prior21 || event.date > next14)) return false;
@@ -152,6 +162,7 @@ export default function CatalystPanel({ scan, today, onOpenEvent, initialKind, i
       </div>
     </header>
     <div className="catalyst-activity" aria-label="扫描概况" aria-live="polite">
+      <span><strong>{updatedCount}</strong> 项近期新更</span>
       <span><strong>{alertCount}</strong> 项重点预警</span>
       <span><strong>{insiderCount}</strong> 笔高管公开市场增持 (Code P)</span>
       <span>美东基准日 <strong>{today}</strong></span>
@@ -165,6 +176,13 @@ export default function CatalystPanel({ scan, today, onOpenEvent, initialKind, i
         onClick={() => applyQuickPreset({ nextKind: 'all', nextKeyword: '', nextActivity: 'recent' })}
       >
         近期重点窗口
+      </button>
+      <button
+        type="button"
+        className={`catalyst-pill ${activity === 'updated' ? 'active' : ''}`}
+        onClick={() => applyQuickPreset({ nextKind: 'all', nextKeyword: '', nextActivity: activity === 'updated' ? 'recent' : 'updated' })}
+      >
+        <span className="ft-new-circle is-compact" aria-hidden="true">新</span> 近期新更条目 <b>{updatedCount}</b>
       </button>
       <button
         type="button"
@@ -215,6 +233,7 @@ export default function CatalystPanel({ scan, today, onOpenEvent, initialKind, i
           </select>
           <select aria-label="扫描事件范围" value={activity} onChange={event => setActivity(event.target.value as Activity)}>
             <option value="recent">近 21 天至未来 14 天</option>
+            <option value="updated">近期新更条目（带新标）</option>
             <option value="alerts">重点预警</option>
             <option value="scheduled">未来 14 天排期</option>
             <option value="all">全部收录记录 (近75天)</option>
@@ -237,7 +256,7 @@ export default function CatalystPanel({ scan, today, onOpenEvent, initialKind, i
             </div>
             <div className="catalyst-events">
               {upcomingEvents.map(event => (
-                <CatalystItem key={event.id} event={event} alert={isCatalystAlert(event, today)} today={today} isUpcoming={true} onOpen={() => onOpenEvent(event)} />
+                <CatalystItem key={event.id} event={event} alert={isCatalystAlert(event, today)} today={today} isUpcoming={true} updateInfo={getUpdate(event)} onOpen={() => onOpenEvent(event)} />
               ))}
             </div>
           </div>
@@ -262,7 +281,7 @@ export default function CatalystPanel({ scan, today, onOpenEvent, initialKind, i
             </div>
             <div className="catalyst-events">
               {occurredEvents.map(event => (
-                <CatalystItem key={event.id} event={event} alert={isCatalystAlert(event, today)} today={today} isUpcoming={false} onOpen={() => onOpenEvent(event)} />
+                <CatalystItem key={event.id} event={event} alert={isCatalystAlert(event, today)} today={today} isUpcoming={false} updateInfo={getUpdate(event)} onOpen={() => onOpenEvent(event)} />
               ))}
             </div>
           </div>

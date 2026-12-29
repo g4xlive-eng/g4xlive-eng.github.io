@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Thermometer, TrendingUp } from 'lucide-react';
 import type { CatalystEvent } from '@/lib/catalyst-scanner';
+import { resolveEventUpdate, type EventUpdateInfo } from '@/lib/event-updates';
+import NewCircleBadge from './new-circle-badge';
 
 interface FocusWatchItem {
   ticker: string;
@@ -83,6 +85,8 @@ function cleanHeadline(title: string, ticker: string): string {
 export default function FocusSpotlightStrip({
   catalystEvents,
   activeSearch,
+  today = '',
+  updateIndex,
   onFilterCalendarTicker,
   onOpenTemperature,
   onOpenCatalystFilter,
@@ -90,6 +94,8 @@ export default function FocusSpotlightStrip({
 }: {
   catalystEvents: CatalystEvent[];
   activeSearch: string;
+  today?: string;
+  updateIndex?: Map<string, EventUpdateInfo>;
   onFilterCalendarTicker: (ticker: string) => void;
   onOpenTemperature: (ticker: string) => void;
   onOpenCatalystFilter: (filter: { kind?: CatalystEvent['kind'] | 'all'; keyword?: string }) => void;
@@ -129,6 +135,11 @@ export default function FocusSpotlightStrip({
     [catalystEvents]
   );
 
+  const freshInsiderUpdate = useMemo(
+    () => (today ? insiderBuys.map(b => resolveEventUpdate(b, today, updateIndex)).find(Boolean) || null : null),
+    [insiderBuys, today, updateIndex]
+  );
+
   const eventsByTicker = useMemo(() => {
     const map = new Map<string, CatalystEvent[]>();
     for (const ticker of ['ANT', 'SPCX', 'TSLA']) {
@@ -147,6 +158,7 @@ export default function FocusSpotlightStrip({
           const tickerEvents = eventsByTicker.get(item.ticker) || [];
           const insider = tickerEvents.find(e => e.kind === 'insider');
           const latest = insider || tickerEvents[0];
+          const latestUpdate = latest && today ? resolveEventUpdate(latest, today, updateIndex) : null;
           const isFiltered = activeSearch.trim().toUpperCase() === item.ticker;
           const temp = item.temperature;
           const tempTone = temp == null ? 'neutral' : temp <= 30 ? 'cold' : temp >= 78 ? 'hot' : 'warm';
@@ -189,6 +201,7 @@ export default function FocusSpotlightStrip({
                 >
                   <time>{latest.date.slice(5)}</time>
                   <span>{cleanHeadline(latest.title, item.ticker)}</span>
+                  {latestUpdate && <NewCircleBadge info={latestUpdate} compact />}
                   <ArrowUpRight size={13} />
                 </button>
               )}
@@ -204,7 +217,10 @@ export default function FocusSpotlightStrip({
         >
           <TrendingUp size={15} />
           <div className="ft-insider-cta-text">
-            <strong>高管增持雷达 · {insiderBuys.length} 笔</strong>
+            <strong>
+              高管增持雷达 · {insiderBuys.length} 笔
+              {freshInsiderUpdate && <> <NewCircleBadge info={freshInsiderUpdate} compact /></>}
+            </strong>
             <small>仅 Code P 现金买入 · 已剔除减持</small>
           </div>
           <ArrowUpRight size={14} />

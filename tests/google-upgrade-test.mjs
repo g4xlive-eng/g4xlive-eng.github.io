@@ -137,7 +137,7 @@ test('Gemini analyst cross-checks hot vs cold stock temperatures and parses stru
 
 test('Multi-channel alert dispatcher masks secrets, formats Google Chat & WeChat cards, and enforces idempotent deduplication', async () => {
   const DB = new DurableSqliteDB(':memory:').migrateAll();
-  const env = { DB };
+  const env = { DB, GEMINI_API_KEY: '', PUSHPLUS_TOKEN: '', SERVERCHAN_SENDKEY: '', GOOGLE_CHAT_WEBHOOK_URL: '', WECOM_WEBHOOK_URL: '' };
   const sentRequests = [];
 
   const mockFetch = async (url, init) => {
