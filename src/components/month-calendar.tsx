@@ -171,9 +171,26 @@ export default function MonthCalendar({
                   const isWindow = event.date !== day;
                   const grouped = members.length > 1;
                   const isInsider = event.ruleId === 'catalyst-insider';
-                  const primarySymbol =
-                    event.symbols.find(s => FOCUS_SET.has(s)) ||
-                    (event.category === 'corporate' ? event.symbols[0] || '' : '');
+                  const isSeasonal = Boolean(
+                    event.ruleId?.startsWith('seasonal-') ||
+                      event.id.startsWith('seasonal-seven-') ||
+                      event.id.startsWith('yearend-tax-') ||
+                      event.id.startsWith('fund-tax-window-') ||
+                      event.id.startsWith('pension-rebalance-')
+                  );
+                  const seasonalBadge = isSeasonal
+                    ? event.ruleId === 'seasonal-desk-return' ||
+                      event.ruleId === 'seasonal-holiday-flow' ||
+                      event.ruleId === 'seasonal-summer-doldrums'
+                      ? '主力'
+                      : event.ruleId?.startsWith('seasonal-buyback')
+                      ? '回购'
+                      : '季节'
+                    : '';
+                  const primarySymbol = isSeasonal
+                    ? ''
+                    : event.symbols.find(s => FOCUS_SET.has(s)) ||
+                      (event.category === 'corporate' ? event.symbols[0] || '' : '');
                   const isFocusTicker = primarySymbol ? FOCUS_SET.has(primarySymbol) : false;
                   const updateInfo = getEventUpdate
                     ? members.map(m => getEventUpdate(m)).find(Boolean) || getEventUpdate(event)
@@ -186,6 +203,8 @@ export default function MonthCalendar({
                     ? indexMembershipCompactLabel(event)
                     : event.corporate
                     ? compactEventTitle(rawTitle.split(' · ')[0])
+                    : isSeasonal
+                    ? rawTitle.replace(/^华尔街/, '')
                     : rawTitle;
                   const displayTitle = cleanCalendarChipTitle(baseCompact, primarySymbol);
                   const timeLabel = isWindow ? '观察窗' : shortTime(event, timezone);
@@ -193,6 +212,8 @@ export default function MonthCalendar({
 
                   const toneClass = isInsider
                     ? 'tone-insider'
+                    : isSeasonal
+                    ? 'tone-seasonal'
                     : importance.stars >= 5
                     ? 'tone-s5'
                     : importance.stars === 4
@@ -209,6 +230,7 @@ export default function MonthCalendar({
                         'ft-chip',
                         toneClass,
                         `cat-${event.category}`,
+                        isSeasonal ? 'is-seasonal' : '',
                         isFocusTicker ? 'is-focus-stock' : '',
                         isWindow ? 'is-window' : '',
                         updateInfo ? 'is-updated' : '',
@@ -225,6 +247,7 @@ export default function MonthCalendar({
                     >
                       <span className="ft-chip-row">
                         {isInsider && <b className="ft-chip-tag insider">增持</b>}
+                        {seasonalBadge && <b className="ft-chip-tag seasonal">{seasonalBadge}</b>}
                         {primarySymbol && (
                           <b className={`ft-chip-symbol ${isFocusTicker ? 'focus' : ''}`}>
                             {primarySymbol}

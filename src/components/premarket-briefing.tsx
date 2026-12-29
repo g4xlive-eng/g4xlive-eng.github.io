@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Activity, BellRing, CalendarDays, ExternalLink, Newspaper, RefreshCw, Send, ShieldAlert, Sparkles, Thermometer, TrendingUp } from 'lucide-react';
+import { Activity, BellRing, CalendarDays, Compass, ExternalLink, Newspaper, RefreshCw, Send, ShieldAlert, Sparkles, Thermometer, TrendingUp } from 'lucide-react';
 import { resolveEventUpdate, type EventChangeKind, type EventUpdateInfo } from '@/lib/event-updates';
+import { getSeasonalContext } from '@/lib/seasonality-events';
 import ImportanceStars from './importance-stars';
 import NewCircleBadge from './new-circle-badge';
 import './google-intelligence.css';
@@ -380,6 +381,34 @@ export default function PreMarketBriefing({
               </ul>
               <p className="gi-risk-discipline">风控纪律：{briefing.synthesis.riskNote}</p>
             </div>
+
+            {(() => {
+              const sCtx = getSeasonalContext(briefing.dateET);
+              return (
+                <div className="gi-seasonal-box" aria-label="美股季节性与主力席位流动性特征">
+                  <div className="gi-seasonal-head">
+                    <strong><Compass size={17} />季节性与主力资金背景（{sCtx.monthProfile.name}）</strong>
+                    <span>{sCtx.monthProfile.deskState}</span>
+                  </div>
+                  <p>{sCtx.activeRegime ? `当前所处阶段：${sCtx.activeRegime.title}（${sCtx.activeRegime.stages.during.start} — ${sCtx.activeRegime.stages.during.end}）。${sCtx.activeRegime.description}` : sCtx.monthProfile.summary}</p>
+                  {sCtx.nextDeskMilestone && (
+                    <div className="gi-seasonal-next">
+                      <span>
+                        <strong>下一主力关键节点（{sCtx.nextDeskMilestone.date}{sCtx.daysToNextMilestone != null ? ` · ${sCtx.daysToNextMilestone}个交易日后` : ''}）：</strong>
+                        {sCtx.nextDeskMilestone.title}（{sCtx.nextDeskMilestone.importance}★）
+                      </span>
+                      <button
+                        type="button"
+                        className="gi-btn"
+                        onClick={() => onOpenCalendarSearch(sCtx.nextDeskMilestone!.title.slice(0, 8), sCtx.nextDeskMilestone!.date)}
+                      >
+                        在日历定位 {sCtx.nextDeskMilestone.date}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             <div className="gi-sector-chips">
               {briefing.sectors.map(sec => (

@@ -1,8 +1,15 @@
 import { addCalendarDays } from './calendar';
 import type { ScheduleChange } from './official-sync';
-import type { CatalystChange } from './catalyst-scanner';
 
 export type EventChangeKind = 'added' | 'updated' | 'rescheduled' | 'cancelled';
+
+export interface CatalystChangeLike {
+  eventId: string;
+  kind: EventChangeKind;
+  at: string;
+  oldDate?: string;
+  newDate?: string;
+}
 
 export interface EventUpdateInfo {
   kind: EventChangeKind;
@@ -63,7 +70,7 @@ export function buildEventUpdateIndex({
   windowDays = 7,
 }: {
   officialChanges?: ScheduleChange[];
-  catalystChanges?: CatalystChange[];
+  catalystChanges?: CatalystChangeLike[];
   today: string;
   windowDays?: number;
 }): Map<string, EventUpdateInfo> {
