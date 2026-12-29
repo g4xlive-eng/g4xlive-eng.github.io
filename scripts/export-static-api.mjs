@@ -129,10 +129,11 @@ function reconcileCatalystsWithPrevious(catSnap, prevSnap, nowIso, minRecentDate
 function reconcileCalendarWithPrevious(calSnap, prevSnap, nowIso, todayET) {
   if (!prevSnap || !Array.isArray(prevSnap.events) || !prevSnap.events.length) return calSnap;
   const prevById = new Map(prevSnap.events.map(e => [e.id, e]));
+  const prevByKindDate = new Map(prevSnap.events.map(e => [`${e.kind}:${e.date}`, e]));
   const freshChanges = [];
 
   const events = calSnap.events.map(ev => {
-    const prev = prevById.get(ev.id);
+    const prev = prevById.get(ev.id) || prevByKindDate.get(`${ev.kind}:${ev.date}`);
     if (!prev) {
       if (ev.date >= todayET) {
         const next = { ...ev, updatedAt: nowIso, changeKind: 'added' };

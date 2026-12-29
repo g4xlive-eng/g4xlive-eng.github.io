@@ -47,7 +47,8 @@ export function parseBLSCalendar(text,now=new Date().toISOString()){
     const referencePeriod=ref?`${ref[2]}-${pad(months[ref[1].toLowerCase()])}`:undefined;
     const uid=fields.UID?.value?.trim();
     if(!referencePeriod&&!uid)throw new Error('目标发布缺少稳定UID或统计期');
-    const id=referencePeriod?`bls-${kind}-${referencePeriod}`:`bls-${kind}-uid-${encodeURIComponent(uid)}`;
+    const volatileUuid=!referencePeriod&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(uid||'');
+    const id=referencePeriod?`bls-${kind}-${referencePeriod}`:volatileUuid?`bls-${kind}-date-${wall.date}`:`bls-${kind}-uid-${encodeURIComponent(uid)}`;
     events.push(event({id,kind,...wall,referencePeriod,providerUid:uid,status:fields.STATUS?.value?.toUpperCase()==='CANCELLED'?'cancelled':'scheduled'},'bls',now));
   }
   if(!events.length)throw new Error('BLS未发现CPI/就业日程，保留上次快照');
@@ -138,8 +139,8 @@ async function refreshSource(def,old,env,options){
     let current=({bls:parseBLSCalendar,fed:parseFedCalendar,treasury:parseTreasuryCalendar}[def.id])(text,now);
     const oldEvents=old?.events||[],oldById=new Map(oldEvents.map(e=>[e.id,e]));
     current=current.map(e=>({...e,previousDate:oldById.get(e.id)?.date!==e.date?oldById.get(e.id)?.date:oldById.get(e.id)?.previousDate}));
-    const newIds=new Set(current.map(e=>e.id));
-    const events=dedupe([...oldEvents.filter(e=>!newIds.has(e.id)),...current]);
+    const newIds=new Set(current.map(e=>e.id)),newKindDates=new Set(current.map(e=>`${e.kind}:${e.date}`));
+    const events=dedupe([...oldEvents.filter(e=>!newIds.has(e.id)&&!(e.id.includes('-uid-')&&newKindDates.has(`${e.kind}:${e.date}`))),...current]);
     const newChanges=diffEvents(oldEvents,current,now),newChangeIds=new Set(newChanges.map(c=>c.id));
     const changes=[...newChanges,...(old?.changes||[]).filter(c=>!newChangeIds.has(c.id))].slice(0,100);
     const row={source:{...def,status:'ok',lastSuccessAt:now,lastAttemptAt:now,count:current.length,coverageStart:current[0]?.date,coverageEnd:current.at(-1)?.date},events,changes};
